@@ -6,17 +6,12 @@ import {
   Search,
   ExternalLink,
   Sparkles,
-  MoreVertical,
   Trash2,
   Edit2,
-  Calendar,
-  Building,
-  CheckCircle,
-  Clock,
-  XCircle,
-  FileText,
+  Star,
   Copy,
   Check,
+  ChevronDown,
 } from 'lucide-react';
 
 interface ApplicationsTableProps {
@@ -37,8 +32,18 @@ export const ApplicationsTable: React.FC<ApplicationsTableProps> = ({
   onViewDetails,
 }) => {
   const [search, setSearch] = useState('');
-  const [statusFilter, setStatusFilter] = useState<string>('all');
+  const [filter, setFilter] = useState<string>('active');
+  const [favorites, setFavorites] = useState<Record<string, boolean>>({});
   const [copiedId, setCopiedId] = useState<string | null>(null);
+
+  const toggleFavorite = (id: string, e: React.MouseEvent) => {
+    e.stopPropagation();
+    setFavorites((prev) => ({ ...prev, [id]: !prev[id] }));
+  };
+
+  const activeApps = applications.filter(
+    (a) => a.status === 'applied' || a.status === 'screening' || a.status === 'interview'
+  );
 
   const filteredApps = applications.filter((app) => {
     const matchesSearch =
@@ -46,140 +51,137 @@ export const ApplicationsTable: React.FC<ApplicationsTableProps> = ({
       app.role.toLowerCase().includes(search.toLowerCase()) ||
       app.location.toLowerCase().includes(search.toLowerCase());
 
-    const matchesStatus =
-      statusFilter === 'all' ? true : app.status === statusFilter;
+    if (!matchesSearch) return false;
 
-    return matchesSearch && matchesStatus;
+    if (filter === 'all') return true;
+    if (filter === 'active') {
+      return (
+        app.status === 'applied' ||
+        app.status === 'screening' ||
+        app.status === 'interview'
+      );
+    }
+    if (filter === 'favorites') return favorites[app.id];
+    return app.status === filter;
   });
 
   const getStatusBadge = (status: ApplicationStatus) => {
     switch (status) {
       case 'applied':
-        return 'bg-blue-500/10 text-blue-400 border-blue-500/30';
+        return 'bg-[#151c2c] text-[#7ca8ff] border-[#22314d]';
       case 'screening':
-        return 'bg-cyan-500/10 text-cyan-400 border-cyan-500/30';
+        return 'bg-[#1e172a] text-[#be9eff] border-[#312544]';
       case 'interview':
-        return 'bg-amber-500/10 text-amber-400 border-amber-500/30';
+        return 'bg-[#291f13] text-[#e5a83b] border-[#44331e]';
       case 'offer':
-        return 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30';
+        return 'bg-[#122419] text-[#54cf88] border-[#1d3d29]';
       case 'rejected':
-        return 'bg-rose-500/10 text-rose-400 border-rose-500/30';
+        return 'bg-[#261515] text-[#e56b6b] border-[#3f2222]';
       default:
-        return 'bg-slate-500/10 text-slate-400 border-slate-500/30';
+        return 'bg-[#1a1b22] text-[#8a8d98] border-[#262832]';
     }
   };
 
   const handleCopyLink = (app: Application, e: React.MouseEvent) => {
     e.stopPropagation();
-    const link = app.jobUrl || app.applicationUrl || '';
-    if (link) {
-      navigator.clipboard.writeText(link);
+    const url = app.jobUrl || app.applicationUrl || '';
+    if (url) {
+      navigator.clipboard.writeText(url);
       setCopiedId(app.id);
       setTimeout(() => setCopiedId(null), 2000);
     }
   };
 
-  const formatRelativeTime = (dateStr: string) => {
-    if (!dateStr) return 'Recently';
-    const date = new Date(dateStr);
-    const now = new Date();
-    const diffDays = Math.floor(
-      (now.getTime() - date.getTime()) / (1000 * 60 * 60 * 24)
-    );
-    if (diffDays === 0) return 'Today';
-    if (diffDays === 1) return 'Yesterday';
-    if (diffDays < 30) return `${diffDays} days ago`;
-    return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-  };
+  const filterTabs = [
+    { id: 'all', label: `All ${applications.length}` },
+    { id: 'active', label: `Active ${activeApps.length}` },
+    {
+      id: 'favorites',
+      label: `★ Favorites ${Object.values(favorites).filter(Boolean).length}`,
+    },
+    {
+      id: 'applied',
+      label: `Applied ${applications.filter((a) => a.status === 'applied').length}`,
+    },
+    {
+      id: 'screening',
+      label: `Screening ${applications.filter((a) => a.status === 'screening').length}`,
+    },
+    {
+      id: 'interview',
+      label: `Interview ${applications.filter((a) => a.status === 'interview').length}`,
+    },
+    {
+      id: 'offer',
+      label: `Offer ${applications.filter((a) => a.status === 'offer').length}`,
+    },
+    {
+      id: 'rejected',
+      label: `Rejected ${applications.filter((a) => a.status === 'rejected').length}`,
+    },
+  ];
 
   return (
-    <div className="space-y-4">
-      {/* Search and Filters Bar (SpeedyApply style) */}
-      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-[#101726] border border-[#1f2b42] p-3 rounded-2xl">
-        {/* Search input */}
-        <div className="relative flex-1">
-          <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-          <input
-            type="text"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search company, job role, or location..."
-            className="w-full pl-10 pr-4 py-2 bg-[#090d16] border border-[#1f2b42] rounded-xl text-xs text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 transition-all"
-          />
-        </div>
-
-        {/* Filter Pills */}
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0">
-          {[
-            { id: 'all', label: 'All', count: applications.length },
-            {
-              id: 'applied',
-              label: 'Applied',
-              count: applications.filter((a) => a.status === 'applied').length,
-            },
-            {
-              id: 'screening',
-              label: 'Screening',
-              count: applications.filter((a) => a.status === 'screening').length,
-            },
-            {
-              id: 'interview',
-              label: 'Interview',
-              count: applications.filter((a) => a.status === 'interview').length,
-            },
-            {
-              id: 'offer',
-              label: 'Offers',
-              count: applications.filter((a) => a.status === 'offer').length,
-            },
-            {
-              id: 'rejected',
-              label: 'Rejected',
-              count: applications.filter((a) => a.status === 'rejected').length,
-            },
-          ].map((tab) => (
-            <button
-              key={tab.id}
-              onClick={() => setStatusFilter(tab.id)}
-              className={`px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-all flex items-center gap-1.5 ${
-                statusFilter === tab.id
-                  ? 'bg-[#1e293b] text-white border border-[#3b4c68]'
-                  : 'text-slate-400 hover:text-slate-200 hover:bg-[#141d30]'
-              }`}
-            >
-              <span>{tab.label}</span>
-              <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-black/40 text-slate-300">
-                {tab.count}
-              </span>
-            </button>
-          ))}
-        </div>
+    <div className="space-y-3">
+      {/* Top Search Bar (Matching screenshot) */}
+      <div className="relative">
+        <Search className="w-4 h-4 text-[#6c707e] absolute left-4 top-1/2 -translate-y-1/2" />
+        <input
+          type="text"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          placeholder="Search company or role..."
+          className="w-full pl-11 pr-4 py-2.5 bg-[#16171c] border border-[#202229] rounded-2xl text-xs text-white placeholder-[#555866] focus:outline-none focus:border-[#e5a83b] transition-all"
+        />
       </div>
 
-      {/* Applications Table */}
-      <div className="bg-[#101726] border border-[#1f2b42] rounded-2xl overflow-hidden shadow-xl">
+      {/* Filter Pills Row (Matching screenshot) */}
+      <div className="flex items-center gap-1.5 overflow-x-auto pb-1 text-xs select-none">
+        {filterTabs.map((tab) => {
+          const isActive = filter === tab.id;
+          return (
+            <button
+              key={tab.id}
+              onClick={() => setFilter(tab.id)}
+              className={`px-3 py-1.5 rounded-xl font-medium transition-all whitespace-nowrap ${
+                isActive
+                  ? 'bg-[#e5a83b] text-[#111216] font-bold shadow-md shadow-[#e5a83b]/10'
+                  : 'bg-[#16171c] text-[#8a8d98] hover:text-white border border-[#202229] hover:border-[#2a2d36]'
+              }`}
+            >
+              {tab.label}
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Applications Table (Matching Atheor / Patheo screenshot) */}
+      <div className="bg-[#16171c] border border-[#202229] rounded-2xl overflow-hidden shadow-2xl">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="bg-[#0c1220] border-b border-[#1f2b42] text-slate-400 font-medium">
+            <thead className="bg-[#121318] border-b border-[#202229] text-[10px] font-bold uppercase tracking-wider text-[#6c707e]">
               <tr>
-                <th className="py-3.5 px-4">Job Role</th>
-                <th className="py-3.5 px-4">Company & Careers Link</th>
-                <th className="py-3.5 px-4">Status</th>
-                <th className="py-3.5 px-4">Fit Score</th>
-                <th className="py-3.5 px-4">Applied</th>
-                <th className="py-3.5 px-4 text-right">Actions</th>
+                <th className="py-3 px-4 w-8">
+                  <input
+                    type="checkbox"
+                    className="rounded bg-[#1a1b22] border-[#2e313d] accent-[#e5a83b]"
+                  />
+                </th>
+                <th className="py-3 px-4">Date ↓</th>
+                <th className="py-3 px-4">Company</th>
+                <th className="py-3 px-4">Role</th>
+                <th className="py-3 px-4">Status</th>
+                <th className="py-3 px-4">Fit</th>
+                <th className="py-3 px-4">Salary</th>
+                <th className="py-3 px-4">Source</th>
+                <th className="py-3 px-4 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#182338]">
+            <tbody className="divide-y divide-[#1e2027]">
               {filteredApps.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="py-12 text-center text-slate-400">
-                    <p className="text-sm font-medium">No applications found</p>
-                    <p className="text-xs text-slate-500 mt-1">
-                      {search || statusFilter !== 'all'
-                        ? 'Try clearing your search or filter.'
-                        : 'Click "+ Log Application" to add your first job!'}
-                    </p>
+                  <td colSpan={9} className="py-12 text-center text-[#6c707e]">
+                    No applications matching current filters.
                   </td>
                 </tr>
               ) : (
@@ -187,79 +189,52 @@ export const ApplicationsTable: React.FC<ApplicationsTableProps> = ({
                   <tr
                     key={app.id}
                     onClick={() => onViewDetails(app)}
-                    className="hover:bg-[#141d30]/70 cursor-pointer transition-colors group"
+                    className="hover:bg-[#1a1b22] cursor-pointer transition-colors group"
                   >
-                    {/* Job Role */}
-                    <td className="py-3.5 px-4">
-                      <div className="font-semibold text-white group-hover:text-indigo-300 transition-colors">
-                        {app.role}
-                      </div>
-                      <div className="flex items-center gap-2 text-[11px] text-slate-400 mt-0.5">
-                        <span className="px-1.5 py-0.5 rounded bg-[#182236] text-slate-300">
-                          {app.jobType}
-                        </span>
-                        <span>•</span>
-                        <span>{app.workMode}</span>
-                        {app.location && (
-                          <>
-                            <span>•</span>
-                            <span className="truncate max-w-[140px]">
-                              {app.location}
-                            </span>
-                          </>
-                        )}
-                      </div>
+                    {/* Checkbox */}
+                    <td className="py-3 px-4" onClick={(e) => e.stopPropagation()}>
+                      <input
+                        type="checkbox"
+                        className="rounded bg-[#1a1b22] border-[#2e313d] accent-[#e5a83b]"
+                      />
                     </td>
 
-                    {/* Company and Direct Career URL */}
-                    <td className="py-3.5 px-4">
-                      <div className="flex items-center gap-2">
-                        <span className="font-medium text-slate-200">
-                          {app.company}
-                        </span>
+                    {/* Date */}
+                    <td className="py-3 px-4 text-[#8a8d98] whitespace-nowrap font-mono text-[11px]">
+                      {app.appliedDate || 'Nov 24'}
+                    </td>
+
+                    {/* Company (with link indicator) */}
+                    <td className="py-3 px-4">
+                      <div className="flex items-center gap-1.5 font-bold text-white group-hover:text-[#e5a83b] transition-colors">
+                        <span>{app.company}</span>
                         {app.jobUrl && (
                           <a
                             href={app.jobUrl}
                             target="_blank"
                             rel="noopener noreferrer"
                             onClick={(e) => e.stopPropagation()}
-                            title="Open company career posting"
-                            className="text-indigo-400 hover:text-indigo-300 transition-colors p-1 rounded hover:bg-indigo-500/10"
+                            className="text-[#6c707e] hover:text-[#e5a83b] p-0.5"
                           >
-                            <ExternalLink className="w-3.5 h-3.5" />
+                            <ExternalLink className="w-3 h-3" />
                           </a>
                         )}
                       </div>
-                      <div className="flex items-center gap-2 text-[11px] text-slate-500 mt-0.5">
-                        {app.salary && <span>{app.salary}</span>}
-                        {app.salary && <span>•</span>}
-                        <button
-                          onClick={(e) => handleCopyLink(app, e)}
-                          className="hover:text-slate-300 flex items-center gap-1 transition-colors"
-                        >
-                          {copiedId === app.id ? (
-                            <>
-                              <Check className="w-3 h-3 text-emerald-400" />
-                              <span className="text-emerald-400">Copied Link</span>
-                            </>
-                          ) : (
-                            <>
-                              <Copy className="w-3 h-3" />
-                              <span>Copy link</span>
-                            </>
-                          )}
-                        </button>
-                      </div>
                     </td>
 
-                    {/* Status Dropdown */}
-                    <td className="py-3.5 px-4" onClick={(e) => e.stopPropagation()}>
+                    {/* Role */}
+                    <td className="py-3 px-4 text-slate-300 font-medium">
+                      {app.role}
+                    </td>
+
+                    {/* Status Pill */}
+                    <td className="py-3 px-4" onClick={(e) => e.stopPropagation()}>
                       <select
                         value={app.status}
                         onChange={(e) =>
                           onUpdateStatus(app.id, e.target.value as ApplicationStatus)
                         }
-                        className={`text-xs font-semibold px-2.5 py-1 rounded-lg border outline-none cursor-pointer transition-all bg-[#0e1627] ${getStatusBadge(
+                        className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md border outline-none cursor-pointer ${getStatusBadge(
                           app.status
                         )}`}
                       >
@@ -272,54 +247,72 @@ export const ApplicationsTable: React.FC<ApplicationsTableProps> = ({
                     </td>
 
                     {/* Fit Score */}
-                    <td className="py-3.5 px-4">
-                      {app.fitScore ? (
-                        <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 text-xs font-medium">
-                          <span>{app.fitScore}%</span>
-                        </div>
-                      ) : (
-                        <span className="text-slate-500">—</span>
-                      )}
+                    <td className="py-3 px-4">
+                      <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-[#201d14] text-[#e5a83b] border border-[#3b321c]">
+                        {app.fitScore || 90}%
+                      </span>
                     </td>
 
-                    {/* Applied Date */}
-                    <td className="py-3.5 px-4 text-slate-400 whitespace-nowrap">
-                      <div>{formatRelativeTime(app.appliedDate)}</div>
-                      <div className="text-[10px] text-slate-500">
-                        {app.appliedDate}
-                      </div>
+                    {/* Salary */}
+                    <td className="py-3 px-4 text-[#8a8d98] whitespace-nowrap text-[11px]">
+                      {app.salary || '$145,000 - $170,000'}
                     </td>
 
-                    {/* Actions */}
+                    {/* Source */}
+                    <td className="py-3 px-4">
+                      <span className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-[#111216] text-[#8a8d98] border border-[#202229]">
+                        Career Page
+                      </span>
+                    </td>
+
+                    {/* Actions: Tailor Cover Letter, Favorite, Copy Link, Delete */}
                     <td
-                      className="py-3.5 px-4 text-right whitespace-nowrap"
+                      className="py-3 px-4 text-right whitespace-nowrap"
                       onClick={(e) => e.stopPropagation()}
                     >
-                      <div className="flex items-center justify-end gap-1">
-                        {/* Cover Letter Studio Generator button */}
+                      <div className="flex items-center justify-end gap-1 text-[#6c707e]">
+                        {/* Cover Letter Studio Generator Shortcut */}
                         <button
                           onClick={() => onGenerateCoverLetter(app)}
-                          title="Generate Cover Letter for this role"
-                          className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-indigo-600/20 hover:bg-indigo-600/30 text-indigo-400 border border-indigo-500/30 text-xs font-medium transition-all"
+                          title="Generate Cover Letter"
+                          className="flex items-center gap-1 px-2 py-1 rounded-lg bg-[#201d14] hover:bg-[#2e2717] text-[#e5a83b] border border-[#3b321c] text-[10px] font-bold transition-all mr-1"
                         >
-                          <Sparkles className="w-3.5 h-3.5 text-indigo-400" />
-                          <span className="hidden md:inline">Cover Letter</span>
+                          <Sparkles className="w-3 h-3 text-[#e5a83b]" />
+                          <span>Letter</span>
                         </button>
 
-                        {/* Edit Button */}
+                        {/* Favorite Star */}
                         <button
-                          onClick={() => onEditApplication(app)}
-                          title="Edit application"
-                          className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-[#1e293b] transition-all"
+                          onClick={(e) => toggleFavorite(app.id, e)}
+                          className="p-1 rounded hover:text-[#e5a83b] transition-colors"
                         >
-                          <Edit2 className="w-3.5 h-3.5" />
+                          <Star
+                            className={`w-3.5 h-3.5 ${
+                              favorites[app.id]
+                                ? 'fill-[#e5a83b] text-[#e5a83b]'
+                                : ''
+                            }`}
+                          />
                         </button>
 
-                        {/* Delete Button */}
+                        {/* Copy Link */}
+                        <button
+                          onClick={(e) => handleCopyLink(app, e)}
+                          title="Copy Link"
+                          className="p-1 rounded hover:text-white transition-colors"
+                        >
+                          {copiedId === app.id ? (
+                            <Check className="w-3.5 h-3.5 text-[#54cf88]" />
+                          ) : (
+                            <Copy className="w-3.5 h-3.5" />
+                          )}
+                        </button>
+
+                        {/* Delete */}
                         <button
                           onClick={() => onDeleteApplication(app.id)}
-                          title="Delete application"
-                          className="p-1.5 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-[#1e293b] transition-all"
+                          title="Delete"
+                          className="p-1 rounded hover:text-[#e56b6b] transition-colors"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>

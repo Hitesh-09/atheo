@@ -1,36 +1,42 @@
 @import "tailwindcss";
 
 :root {
-  --background: #090d16;
-  --foreground: #f1f5f9;
-  --card-bg: #111827;
-  --card-border: #1f293d;
+  --bg-main: #0c0d11;
+  --bg-sidebar: #111216;
+  --bg-card: #16171c;
+  --border-color: #202229;
+  --border-light: #2a2d36;
+  --gold: #e5a83b;
+  --gold-hover: #d69a30;
+  --gold-muted: rgba(229, 168, 59, 0.15);
+  --text-main: #ededed;
+  --text-muted: #8a8d98;
 }
 
 body {
-  background-color: var(--background);
-  color: var(--foreground);
+  background-color: var(--bg-main);
+  color: var(--text-main);
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   overflow-x: hidden;
 }
 
-/* Custom dark scrollbar */
+/* Custom black & gold scrollbar */
 ::-webkit-scrollbar {
-  width: 7px;
-  height: 7px;
+  width: 6px;
+  height: 6px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #090d16;
+  background: #0c0d11;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #232f45;
-  border-radius: 4px;
+  background: #202229;
+  border-radius: 3px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #374765;
+  background: #2e313b;
 }
 
 /* Print Styles for Cover Letter ATS PDF Export */

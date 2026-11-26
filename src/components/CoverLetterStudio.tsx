@@ -9,15 +9,11 @@ import {
   Printer,
   Save,
   Check,
-  RefreshCw,
   Copy,
-  ChevronRight,
-  FileText,
   Building,
   Briefcase,
+  FileText,
   Sliders,
-  Palette,
-  ExternalLink,
 } from 'lucide-react';
 import jsPDF from 'jspdf';
 import html2canvas from 'html2canvas';
@@ -49,17 +45,13 @@ export const CoverLetterStudio: React.FC<CoverLetterStudioProps> = ({
   );
   const [jobDescription, setJobDescription] = useState<string>(
     selectedAppForLetter?.jobDescription ||
-      'Looking for a talented software engineer to build scalable backend microservices, modern frontend web apps in React/TypeScript, and reliable cloud deployments.'
+      'Looking for a passionate Software Engineer to design, build, and deploy reliable APIs, modern responsive frontend interfaces, and scalable distributed cloud systems.'
   );
 
   const [recipientName, setRecipientName] = useState<string>('Hiring Team');
-  const [recipientTitle, setRecipientTitle] = useState<string>('Recruitment Lead');
+  const [recipientTitle, setRecipientTitle] = useState<string>('Engineering Recruitment Lead');
   const [companyAddress, setCompanyAddress] = useState<string>(
-    `${company} Headquarters`
-  );
-
-  const [accentColor, setAccentColor] = useState<string>(
-    userProfile.defaultAccentColor || '#2b4c7e'
+    `${company} Careers Department`
   );
 
   const [isGenerating, setIsGenerating] = useState<boolean>(false);
@@ -82,7 +74,6 @@ export const CoverLetterStudio: React.FC<CoverLetterStudioProps> = ({
 
   const letterRef = useRef<HTMLDivElement>(null);
 
-  // Update company & role when dropdown changes
   const handleSelectApplication = (appId: string) => {
     setSelectedAppId(appId);
     const target = applications.find((a) => a.id === appId);
@@ -94,7 +85,6 @@ export const CoverLetterStudio: React.FC<CoverLetterStudioProps> = ({
       }
       setCompanyAddress(`${target.company} Careers Department`);
 
-      // Auto update preview
       const generated = generateCoverLetterFromTemplate({
         company: target.company,
         role: target.role,
@@ -127,12 +117,8 @@ export const CoverLetterStudio: React.FC<CoverLetterStudioProps> = ({
 
       if (res.ok) {
         const data = await res.json();
-        setLetterData({
-          ...data,
-          accentColor,
-        });
+        setLetterData(data);
       } else {
-        // Fallback to local generator
         const local = generateCoverLetterFromTemplate({
           company,
           role,
@@ -142,10 +128,9 @@ export const CoverLetterStudio: React.FC<CoverLetterStudioProps> = ({
           companyAddress,
           userProfile,
         });
-        setLetterData({ ...local, accentColor });
+        setLetterData(local);
       }
     } catch (err) {
-      console.warn('Network call failed, generating locally', err);
       const local = generateCoverLetterFromTemplate({
         company,
         role,
@@ -155,7 +140,7 @@ export const CoverLetterStudio: React.FC<CoverLetterStudioProps> = ({
         companyAddress,
         userProfile,
       });
-      setLetterData({ ...local, accentColor });
+      setLetterData(local);
     } finally {
       setIsGenerating(false);
     }
@@ -167,7 +152,7 @@ export const CoverLetterStudio: React.FC<CoverLetterStudioProps> = ({
       onLinkLetterToApplication(selectedAppId, letterData.id);
     }
     setSavedSuccess(true);
-    setTimeout(() => setSavedSuccess(false), 2500);
+    setTimeout(() => setSavedSuccess(false), 2000);
   };
 
   const handleCopyText = () => {
@@ -200,7 +185,6 @@ ${letterData.fullName}`;
     setTimeout(() => setCopiedSuccess(false), 2000);
   };
 
-  // High-Quality PDF Download matching the exact user template
   const handleDownloadPDF = async () => {
     if (!letterRef.current) return;
     setIsDownloading(true);
@@ -225,143 +209,91 @@ ${letterData.fullName}`;
       const pdfHeight = (canvas.height * pdfWidth) / canvas.width;
 
       pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, Math.min(pdfHeight, 297));
-      const cleanFileName = `Cover_Letter_${company.replace(/\s+/g, '_')}_${userProfile.fullName.replace(/\s+/g, '_')}.pdf`;
+      const cleanFileName = `Cover_Letter_${company.replace(/\s+/g, '_')}.pdf`;
       pdf.save(cleanFileName);
     } catch (err) {
-      console.error('PDF export failed, falling back to print dialog', err);
+      console.error('PDF export fallback', err);
       window.print();
     } finally {
       setIsDownloading(false);
     }
   };
 
-  const handlePrint = () => {
-    window.print();
-  };
-
   return (
-    <div className="space-y-6">
-      {/* Studio Header Bar */}
-      <div className="no-print bg-[#101726] border border-[#1f2b42] rounded-2xl p-5 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+    <div className="space-y-5">
+      {/* Top Banner in Black & Gold */}
+      <div className="no-print bg-[#16171c] border border-[#202229] rounded-2xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
         <div>
-          <div className="flex items-center gap-2">
-            <Sparkles className="w-5 h-5 text-indigo-400" />
-            <h2 className="text-base font-bold text-white tracking-tight">
-              AI Cover Letter Studio
-            </h2>
-            <span className="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">
-              Template Locked
-            </span>
-          </div>
-          <p className="text-xs text-slate-400 mt-1">
-            Preserves your custom header, contact positioning, and 1-page ATS
-            format. AI customizes the relevant achievements and paragraphs to the JD.
+          <h2 className="text-sm font-bold text-white flex items-center gap-2">
+            <Sparkles className="w-4 h-4 text-[#e5a83b]" />
+            <span>AI Cover Letter Generator</span>
+          </h2>
+          <p className="text-[11px] text-[#8a8d98] mt-0.5">
+            Locked preset template. Paste any JD and generate a tailored 1-page PDF.
           </p>
         </div>
 
-        {/* Action Buttons */}
-        <div className="flex items-center gap-2 w-full md:w-auto justify-end">
+        <div className="flex items-center gap-2 w-full sm:w-auto justify-end">
           <button
             onClick={handleCopyText}
-            className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#182338] hover:bg-[#202f4a] text-slate-300 text-xs font-medium border border-[#23314c] transition-all"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-[#262832] bg-[#111216] hover:bg-[#1a1c24] text-[#a0a3b1] hover:text-white text-xs font-medium transition-all"
           >
             {copiedSuccess ? (
-              <>
-                <Check className="w-3.5 h-3.5 text-emerald-400" />
-                <span className="text-emerald-400">Copied</span>
-              </>
+              <Check className="w-3.5 h-3.5 text-[#54cf88]" />
             ) : (
-              <>
-                <Copy className="w-3.5 h-3.5" />
-                <span>Copy Text</span>
-              </>
+              <Copy className="w-3.5 h-3.5" />
             )}
+            <span>{copiedSuccess ? 'Copied' : 'Copy'}</span>
           </button>
 
           <button
             onClick={handleSave}
-            className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-600/20 hover:bg-indigo-600/30 text-indigo-300 border border-indigo-500/30 text-xs font-semibold transition-all"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-[#262832] bg-[#111216] hover:bg-[#1a1c24] text-[#a0a3b1] hover:text-white text-xs font-medium transition-all"
           >
             {savedSuccess ? (
-              <>
-                <Check className="w-3.5 h-3.5 text-emerald-400" />
-                <span className="text-emerald-400">Saved!</span>
-              </>
+              <Check className="w-3.5 h-3.5 text-[#54cf88]" />
             ) : (
-              <>
-                <Save className="w-3.5 h-3.5" />
-                <span>Save Letter</span>
-              </>
+              <Save className="w-3.5 h-3.5" />
             )}
+            <span>{savedSuccess ? 'Saved' : 'Save'}</span>
           </button>
 
           <button
-            onClick={handlePrint}
-            title="Browser Print Preview"
-            className="p-2 rounded-xl bg-[#182338] hover:bg-[#202f4a] text-slate-300 border border-[#23314c] transition-all"
+            onClick={() => window.print()}
+            title="Print Preview"
+            className="p-1.5 rounded-xl border border-[#262832] bg-[#111216] text-[#8a8d98] hover:text-white transition-all"
           >
             <Printer className="w-4 h-4" />
           </button>
 
+          {/* Golden Yellow Download PDF Button */}
           <button
             onClick={handleDownloadPDF}
             disabled={isDownloading}
-            className="flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-indigo-600 to-indigo-500 hover:from-indigo-500 hover:to-indigo-400 text-white font-semibold text-xs shadow-lg shadow-indigo-600/30 active:scale-95 transition-all"
+            className="flex items-center gap-1.5 px-4 py-1.5 rounded-xl bg-[#e5a83b] hover:bg-[#d69a30] text-[#111216] font-bold text-xs shadow-md shadow-[#e5a83b]/10 active:scale-95 transition-all"
           >
-            <Download className="w-4 h-4" />
-            <span>{isDownloading ? 'Generating PDF...' : 'Download PDF'}</span>
+            <Download className="w-3.5 h-3.5 stroke-[2.5]" />
+            <span>{isDownloading ? 'Exporting...' : 'Download PDF'}</span>
           </button>
         </div>
       </div>
 
-      {/* Main Studio Grid: Left Inputs vs Right Template Preview */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        {/* LEFT COLUMN: Controls & JD Input */}
+      {/* Split Layout: Inputs on Left, Document Preview on Right */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        {/* LEFT COLUMN: Clean Simple Inputs */}
         <div className="no-print lg:col-span-5 space-y-4">
-          <div className="bg-[#101726] border border-[#1f2b42] rounded-2xl p-5 space-y-4">
-            <div className="flex items-center justify-between border-b border-[#1b2538] pb-3">
-              <h3 className="text-xs font-bold uppercase tracking-wider text-slate-300 flex items-center gap-2">
-                <Sliders className="w-3.5 h-3.5 text-indigo-400" />
-                Target Job & Inputs
-              </h3>
-
-              {/* Preset Color Swatches */}
-              <div className="flex items-center gap-1.5">
-                {[
-                  { name: 'Navy Blue (Template)', color: '#2b4c7e' },
-                  { name: 'Royal Indigo', color: '#3730a3' },
-                  { name: 'Slate Steel', color: '#1e293b' },
-                  { name: 'Emerald', color: '#065f46' },
-                ].map((c) => (
-                  <button
-                    key={c.color}
-                    onClick={() => {
-                      setAccentColor(c.color);
-                      setLetterData((prev) => ({ ...prev, accentColor: c.color }));
-                    }}
-                    title={c.name}
-                    style={{ backgroundColor: c.color }}
-                    className={`w-4 h-4 rounded-full border transition-all ${
-                      accentColor === c.color
-                        ? 'border-white scale-125 shadow-md ring-2 ring-indigo-500/40'
-                        : 'border-transparent opacity-70 hover:opacity-100'
-                    }`}
-                  />
-                ))}
-              </div>
-            </div>
-
-            {/* Application Quick Linker */}
+          <div className="bg-[#16171c] border border-[#202229] rounded-2xl p-5 space-y-3.5 text-xs">
+            {/* Step 1: Link Application */}
             <div>
-              <label className="block text-[11px] font-semibold text-slate-400 mb-1">
-                Link with Tracked Application
+              <label className="block text-[10px] font-bold uppercase tracking-wider text-[#6c707e] mb-1">
+                Select Tracked Job
               </label>
               <select
                 value={selectedAppId}
                 onChange={(e) => handleSelectApplication(e.target.value)}
-                className="w-full px-3 py-2 bg-[#090d16] border border-[#1f2b42] rounded-xl text-xs text-white focus:outline-none focus:border-indigo-500"
+                className="w-full px-3 py-2 bg-[#111216] border border-[#202229] rounded-xl text-white focus:outline-none focus:border-[#e5a83b]"
               >
-                <option value="">-- Custom (No linked application) --</option>
+                <option value="">-- Choose or type company below --</option>
                 {applications.map((app) => (
                   <option key={app.id} value={app.id}>
                     {app.company} — {app.role} ({app.status})
@@ -373,7 +305,7 @@ ${letterData.fullName}`;
             {/* Company & Role */}
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-[11px] font-semibold text-slate-400 mb-1">
+                <label className="block text-[10px] font-bold uppercase tracking-wider text-[#6c707e] mb-1">
                   Company Name
                 </label>
                 <input
@@ -383,14 +315,13 @@ ${letterData.fullName}`;
                     setCompany(e.target.value);
                     setLetterData((prev) => ({ ...prev, company: e.target.value }));
                   }}
-                  placeholder="e.g. Stripe, Google, DoorDash"
-                  className="w-full px-3 py-2 bg-[#090d16] border border-[#1f2b42] rounded-xl text-xs text-white focus:outline-none focus:border-indigo-500"
+                  className="w-full px-3 py-2 bg-[#111216] border border-[#202229] rounded-xl text-white focus:outline-none focus:border-[#e5a83b]"
                 />
               </div>
 
               <div>
-                <label className="block text-[11px] font-semibold text-slate-400 mb-1">
-                  Job Role / Title
+                <label className="block text-[10px] font-bold uppercase tracking-wider text-[#6c707e] mb-1">
+                  Role Title
                 </label>
                 <input
                   type="text"
@@ -399,17 +330,16 @@ ${letterData.fullName}`;
                     setRole(e.target.value);
                     setLetterData((prev) => ({ ...prev, role: e.target.value }));
                   }}
-                  placeholder="e.g. Backend Engineer"
-                  className="w-full px-3 py-2 bg-[#090d16] border border-[#1f2b42] rounded-xl text-xs text-white focus:outline-none focus:border-indigo-500"
+                  className="w-full px-3 py-2 bg-[#111216] border border-[#202229] rounded-xl text-white focus:outline-none focus:border-[#e5a83b]"
                 />
               </div>
             </div>
 
-            {/* Recipient Details */}
+            {/* Recipient info */}
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-[11px] font-semibold text-slate-400 mb-1">
-                  Recipient / Hiring Manager
+                <label className="block text-[10px] font-bold uppercase tracking-wider text-[#6c707e] mb-1">
+                  Recipient Name
                 </label>
                 <input
                   type="text"
@@ -422,124 +352,97 @@ ${letterData.fullName}`;
                       salutation: `Dear ${e.target.value}:`,
                     }));
                   }}
-                  placeholder="e.g. Hiring Team or Mr. Smith"
-                  className="w-full px-3 py-2 bg-[#090d16] border border-[#1f2b42] rounded-xl text-xs text-white focus:outline-none focus:border-indigo-500"
+                  className="w-full px-3 py-2 bg-[#111216] border border-[#202229] rounded-xl text-white focus:outline-none focus:border-[#e5a83b]"
                 />
               </div>
 
               <div>
-                <label className="block text-[11px] font-semibold text-slate-400 mb-1">
-                  Recipient Role / Title
+                <label className="block text-[10px] font-bold uppercase tracking-wider text-[#6c707e] mb-1">
+                  Recipient Title
                 </label>
                 <input
                   type="text"
                   value={recipientTitle}
                   onChange={(e) => {
                     setRecipientTitle(e.target.value);
-                    setLetterData((prev) => ({
-                      ...prev,
-                      recipientTitle: e.target.value,
-                    }));
+                    setLetterData((prev) => ({ ...prev, recipientTitle: e.target.value }));
                   }}
-                  placeholder="e.g. Recruitment Lead"
-                  className="w-full px-3 py-2 bg-[#090d16] border border-[#1f2b42] rounded-xl text-xs text-white focus:outline-none focus:border-indigo-500"
+                  className="w-full px-3 py-2 bg-[#111216] border border-[#202229] rounded-xl text-white focus:outline-none focus:border-[#e5a83b]"
                 />
               </div>
             </div>
 
-            {/* Job Description Textarea */}
+            {/* Paste JD Textarea */}
             <div>
               <div className="flex items-center justify-between mb-1">
-                <label className="block text-[11px] font-semibold text-slate-400">
-                  Job Description (Paste Career Page JD here)
+                <label className="block text-[10px] font-bold uppercase tracking-wider text-[#6c707e]">
+                  Job Description (Paste JD Here)
                 </label>
-                <span className="text-[10px] text-slate-500">
-                  {jobDescription.length} chars
+                <span className="text-[10px] text-[#555866]">
+                  {jobDescription.length} characters
                 </span>
               </div>
               <textarea
                 rows={6}
                 value={jobDescription}
                 onChange={(e) => setJobDescription(e.target.value)}
-                placeholder="Paste the full job description from the career page. The AI reads requirements, frameworks, and qualifications to adapt the template bullet points..."
-                className="w-full px-3 py-2 bg-[#090d16] border border-[#1f2b42] rounded-xl text-xs text-slate-200 placeholder-slate-600 focus:outline-none focus:border-indigo-500 transition-all font-mono"
+                placeholder="Paste the requirements and description from the career page..."
+                className="w-full px-3 py-2 bg-[#111216] border border-[#202229] rounded-xl text-white placeholder-[#555866] focus:outline-none focus:border-[#e5a83b] font-mono text-[11px]"
               />
             </div>
 
-            {/* Generate Button */}
+            {/* Golden Generate Action Button */}
             <button
               onClick={handleGenerate}
               disabled={isGenerating || !company || !role}
-              className="w-full flex items-center justify-center gap-2 py-3 rounded-xl bg-gradient-to-r from-indigo-600 via-indigo-500 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white font-semibold text-xs shadow-lg shadow-indigo-600/20 active:scale-[0.98] disabled:opacity-50 transition-all cursor-pointer"
+              className="w-full flex items-center justify-center gap-2 py-3 rounded-xl bg-[#e5a83b] hover:bg-[#d69a30] text-[#111216] font-extrabold text-xs shadow-md shadow-[#e5a83b]/10 active:scale-[0.98] transition-all cursor-pointer"
             >
-              <Sparkles className="w-4 h-4 text-white" />
+              <Sparkles className="w-4 h-4 stroke-[2.5]" />
               <span>
                 {isGenerating
                   ? 'Analyzing JD & Tailoring Template...'
-                  : 'Generate Tailored Cover Letter'}
+                  : 'Generate Cover Letter From Template'}
               </span>
             </button>
           </div>
-
-          {/* Quick Instructions Banner */}
-          <div className="bg-[#0e1627] border border-[#1b263b] rounded-2xl p-4 text-[11px] text-slate-400 space-y-1.5">
-            <div className="font-semibold text-slate-200 flex items-center gap-1.5">
-              <span>💡 Interactive Document Editing</span>
-            </div>
-            <p>
-              You can click and edit any paragraph or bullet point directly on the
-              right side preview before hitting <b>Download PDF</b>.
-            </p>
-          </div>
         </div>
 
-        {/* RIGHT COLUMN: Pixel-Perfect User Template Preview */}
+        {/* RIGHT COLUMN: The Preserved Template Document Preview */}
         <div className="lg:col-span-7 flex flex-col items-center">
-          <div className="w-full flex items-center justify-between pb-2 px-1 text-xs text-slate-400 no-print">
-            <span className="font-medium text-slate-300">
-              Template Preview (Standard Letter / A4 1-Page Layout)
-            </span>
-            <span className="text-[11px] text-slate-500">
-              Accents: {accentColor}
-            </span>
-          </div>
-
-          {/* The Document Container: Matches the user's template exactly */}
-          <div className="w-full overflow-x-auto flex justify-center p-2 sm:p-4 bg-[#070b13] rounded-2xl border border-[#1f2b42]">
+          <div className="w-full overflow-x-auto flex justify-center p-3 sm:p-5 bg-[#111216] rounded-2xl border border-[#202229]">
             <div
               ref={letterRef}
               id="cover-letter-document"
-              className="print-container bg-white text-slate-900 shadow-2xl relative transition-all"
+              className="print-container bg-white text-slate-900 shadow-2xl relative"
               style={{
                 width: '100%',
                 maxWidth: '680px',
                 minHeight: '880px',
                 padding: '42px 46px 42px 46px',
                 fontFamily:
-                  "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif",
+                  "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif",
                 color: '#1f2937',
                 fontSize: '13px',
                 lineHeight: '1.55',
               }}
             >
-              {/* TOP ACCENT LINE (Exactly like the template screenshot) */}
+              {/* TOP ACCENT LINE (Preset Template Design) */}
               <div
                 style={{
                   height: '4px',
-                  backgroundColor: accentColor,
+                  backgroundColor: '#2b4c7e',
                   width: '100%',
                   marginBottom: '26px',
                   borderRadius: '2px',
                 }}
               />
 
-              {/* HEADER: Name on Left, Contact on Right */}
+              {/* HEADER: Large Name on Left, Contact on Right */}
               <div className="flex items-start justify-between gap-4 pb-6 mb-4">
-                {/* Left: Full Name in accent color */}
                 <div>
                   <div
                     style={{
-                      color: accentColor,
+                      color: '#2b4c7e',
                       fontSize: '28px',
                       fontWeight: '800',
                       letterSpacing: '-0.025em',
@@ -550,7 +453,7 @@ ${letterData.fullName}`;
                   </div>
                   <div
                     style={{
-                      color: accentColor,
+                      color: '#2b4c7e',
                       fontSize: '20px',
                       fontWeight: '700',
                       letterSpacing: '-0.015em',
@@ -561,7 +464,6 @@ ${letterData.fullName}`;
                   </div>
                 </div>
 
-                {/* Right: Contact Information (Right-aligned dark gray) */}
                 <div
                   style={{
                     textAlign: 'right',
@@ -608,7 +510,7 @@ ${letterData.fullName}`;
                 {letterData.salutation}
               </div>
 
-              {/* BODY: INTRO PARAGRAPH */}
+              {/* BODY: INTRO */}
               <div
                 contentEditable
                 suppressContentEditableWarning
@@ -627,7 +529,7 @@ ${letterData.fullName}`;
                 {letterData.introParagraph}
               </div>
 
-              {/* BODY PARAGRAPH 1: Technical & Scope Fit */}
+              {/* BODY: PARAGRAPH 1 */}
               <div
                 contentEditable
                 suppressContentEditableWarning
@@ -646,7 +548,7 @@ ${letterData.fullName}`;
                 {letterData.bodyParagraph1}
               </div>
 
-              {/* BULLET POINTS (Achievements tailored to JD) */}
+              {/* ACHIEVEMENT BULLETS TAILORED TO JD */}
               <div style={{ marginBottom: '12px', paddingLeft: '8px' }}>
                 {letterData.bulletPoints.map((bullet, idx) => (
                   <div
@@ -661,7 +563,7 @@ ${letterData.fullName}`;
                     <span
                       style={{
                         marginRight: '8px',
-                        color: accentColor,
+                        color: '#2b4c7e',
                         fontWeight: 'bold',
                         fontSize: '14px',
                         lineHeight: '1.3',
@@ -688,7 +590,7 @@ ${letterData.fullName}`;
                 ))}
               </div>
 
-              {/* BODY PARAGRAPH 2: Team/Culture Alignment */}
+              {/* BODY: PARAGRAPH 2 */}
               <div
                 contentEditable
                 suppressContentEditableWarning
@@ -707,7 +609,7 @@ ${letterData.fullName}`;
                 {letterData.bodyParagraph2}
               </div>
 
-              {/* CLOSING PARAGRAPH: Contact & Interview Request */}
+              {/* CLOSING PARAGRAPH */}
               <div
                 contentEditable
                 suppressContentEditableWarning
@@ -726,7 +628,7 @@ ${letterData.fullName}`;
                 {letterData.closingParagraph}
               </div>
 
-              {/* SIGN-OFF & SIGNATURE */}
+              {/* SIGN-OFF */}
               <div style={{ color: '#111827' }}>
                 <div style={{ marginBottom: '16px' }}>{letterData.signoff}</div>
                 <div style={{ fontWeight: '700', fontSize: '14px' }}>

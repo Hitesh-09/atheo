@@ -12,17 +12,16 @@ import {
   DEFAULT_USER_PROFILE,
   INITIAL_APPLICATIONS,
 } from '@/lib/storage';
-import { Navbar } from '@/components/Navbar';
-import { StatsCards } from '@/components/StatsCards';
-import { ActivityChart } from '@/components/ActivityChart';
+import { Sidebar } from '@/components/Sidebar';
+import { TopHeader } from '@/components/TopHeader';
+import { PipelineCard } from '@/components/PipelineCard';
+import { VelocityCard } from '@/components/VelocityCard';
 import { ApplicationsTable } from '@/components/ApplicationsTable';
-import { KanbanBoard } from '@/components/KanbanBoard';
 import { JobVault } from '@/components/JobVault';
 import { CoverLetterStudio } from '@/components/CoverLetterStudio';
 import { AddApplicationModal } from '@/components/AddApplicationModal';
 import { ProfileModal } from '@/components/ProfileModal';
 import { ApplicationDetailsModal } from '@/components/ApplicationDetailsModal';
-import { LayoutGrid, Table as TableIcon } from 'lucide-react';
 
 export default function Home() {
   const [mounted, setMounted] = useState(false);
@@ -30,8 +29,7 @@ export default function Home() {
   const [coverLetters, setCoverLetters] = useState<CoverLetterData[]>([]);
   const [userProfile, setUserProfile] = useState<UserProfile>(DEFAULT_USER_PROFILE);
 
-  const [activeTab, setActiveTab] = useState<'tracker' | 'cover-letter' | 'vault'>('tracker');
-  const [viewMode, setViewMode] = useState<'table' | 'board'>('table');
+  const [activeTab, setActiveTab] = useState<'tracker' | 'cover-letter' | 'vault' | 'analytics'>('tracker');
 
   // Modals
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
@@ -40,7 +38,6 @@ export default function Home() {
   const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
   const [selectedAppForLetter, setSelectedAppForLetter] = useState<Application | null>(null);
 
-  // Load from local storage upon mount
   useEffect(() => {
     setApplications(getStoredApplications());
     setCoverLetters(getStoredCoverLetters());
@@ -48,7 +45,6 @@ export default function Home() {
     setMounted(true);
   }, []);
 
-  // Update storage whenever state changes
   const updateApplications = (newApps: Application[]) => {
     setApplications(newApps);
     saveStoredApplications(newApps);
@@ -64,7 +60,6 @@ export default function Home() {
     saveStoredUserProfile(newProfile);
   };
 
-  // Status Updater
   const handleUpdateStatus = (id: string, newStatus: ApplicationStatus) => {
     const updated = applications.map((app) =>
       app.id === id
@@ -81,7 +76,6 @@ export default function Home() {
     }
   };
 
-  // Add or Edit Application
   const handleSaveApplication = (
     data: Omit<Application, 'id' | 'createdAt' | 'updatedAt'>
   ) => {
@@ -108,7 +102,6 @@ export default function Home() {
     }
   };
 
-  // Save Application and directly transition to Cover Letter Studio
   const handleSaveAndGenerate = (
     data: Omit<Application, 'id' | 'createdAt' | 'updatedAt'>
   ) => {
@@ -123,7 +116,6 @@ export default function Home() {
     setActiveTab('cover-letter');
   };
 
-  // Delete Application
   const handleDeleteApplication = (id: string) => {
     if (confirm('Are you sure you want to remove this application record?')) {
       const updated = applications.filter((app) => app.id !== id);
@@ -134,13 +126,11 @@ export default function Home() {
     }
   };
 
-  // Open studio with specific application
   const handleOpenStudioForApp = (app: Application) => {
     setSelectedAppForLetter(app);
     setActiveTab('cover-letter');
   };
 
-  // Save Cover Letter from Studio
   const handleSaveCoverLetter = (letter: CoverLetterData) => {
     const existingIndex = coverLetters.findIndex((l) => l.id === letter.id);
     if (existingIndex >= 0) {
@@ -152,7 +142,6 @@ export default function Home() {
     }
   };
 
-  // Link Letter to an application
   const handleLinkLetterToApp = (appId: string, letterId: string) => {
     const updated = applications.map((app) =>
       app.id === appId
@@ -162,7 +151,6 @@ export default function Home() {
     updateApplications(updated);
   };
 
-  // Export JSON backup
   const handleExportData = () => {
     const backup = {
       version: '1.0',
@@ -182,7 +170,6 @@ export default function Home() {
     URL.revokeObjectURL(url);
   };
 
-  // Import JSON backup
   const handleImportData = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -210,78 +197,60 @@ export default function Home() {
 
   if (!mounted) {
     return (
-      <div className="min-h-screen bg-[#090d16] flex items-center justify-center text-slate-400 text-sm">
-        Loading Atheo Career OS...
+      <div className="min-h-screen bg-[#0c0d11] flex items-center justify-center text-[#8a8d98] text-sm">
+        Loading Atheo...
       </div>
     );
   }
 
+  const getPageTitle = () => {
+    switch (activeTab) {
+      case 'tracker':
+        return 'Job Tracker';
+      case 'cover-letter':
+        return 'Cover Letter Studio';
+      case 'vault':
+        return 'Job Link Vault';
+      default:
+        return 'Job Tracker';
+    }
+  };
+
   return (
-    <div className="min-h-screen bg-[#090d16] text-slate-100 flex flex-col selection:bg-indigo-500/30">
-      {/* Top Navigation */}
-      <Navbar
+    <div className="min-h-screen bg-[#0c0d11] text-[#ededed] flex">
+      {/* Left Sidebar (Matching Screenshot) */}
+      <Sidebar
         activeTab={activeTab}
         setActiveTab={setActiveTab}
-        onOpenAddModal={() => {
-          setEditingApplication(null);
-          setIsAddModalOpen(true);
-        }}
         onOpenProfileModal={() => setIsProfileModalOpen(true)}
         totalApplications={applications.length}
-        onExportData={handleExportData}
-        onImportData={handleImportData}
+        userProfile={userProfile}
       />
 
-      {/* Main Workspace Content */}
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
-        {activeTab === 'tracker' && (
-          <div className="space-y-6">
-            {/* Top Metric Cards (SpeedyApply & Patheo Style) */}
-            <StatsCards applications={applications} />
+      {/* Main Content Area */}
+      <div className="flex-1 flex flex-col min-w-0">
+        {/* Top Header */}
+        <TopHeader
+          title={getPageTitle()}
+          onOpenAddModal={() => {
+            setEditingApplication(null);
+            setIsAddModalOpen(true);
+          }}
+          onExportData={handleExportData}
+          onImportData={handleImportData}
+        />
 
-            {/* Velocity & Pipeline Chart */}
-            <ActivityChart applications={applications} />
-
-            {/* View Mode Toggle & Section Title */}
-            <div className="flex items-center justify-between pt-2">
-              <div>
-                <h2 className="text-base font-bold text-white tracking-tight">
-                  Tracked Applications
-                </h2>
-                <p className="text-xs text-slate-400">
-                  Manage off-campus submissions, interview stages, and direct links
-                </p>
+        {/* Dashboard Sections */}
+        <main className="flex-1 p-6 space-y-6 max-w-7xl w-full mx-auto">
+          {activeTab === 'tracker' && (
+            <>
+              {/* SECTION 1: Top 2 Cards Side-by-Side (Matching screenshot) */}
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                <PipelineCard applications={applications} />
+                <VelocityCard applications={applications} />
               </div>
 
-              {/* View Switcher: Table vs Board */}
-              <div className="flex items-center gap-1 bg-[#101726] p-1 rounded-xl border border-[#1f2b42]">
-                <button
-                  onClick={() => setViewMode('table')}
-                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
-                    viewMode === 'table'
-                      ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/30'
-                      : 'text-slate-400 hover:text-white'
-                  }`}
-                >
-                  <TableIcon className="w-3.5 h-3.5" />
-                  <span>List</span>
-                </button>
-                <button
-                  onClick={() => setViewMode('board')}
-                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
-                    viewMode === 'board'
-                      ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/30'
-                      : 'text-slate-400 hover:text-white'
-                  }`}
-                >
-                  <LayoutGrid className="w-3.5 h-3.5" />
-                  <span>Board</span>
-                </button>
-              </div>
-            </div>
-
-            {/* Render Table or Kanban View */}
-            {viewMode === 'table' ? (
+              {/* SECTION 2: Applications Table (Matching screenshot) */}
               <ApplicationsTable
                 applications={applications}
                 onUpdateStatus={handleUpdateStatus}
@@ -293,45 +262,33 @@ export default function Home() {
                 onGenerateCoverLetter={handleOpenStudioForApp}
                 onViewDetails={(app) => setInspectingApplication(app)}
               />
-            ) : (
-              <KanbanBoard
-                applications={applications}
-                onUpdateStatus={handleUpdateStatus}
-                onEditApplication={(app) => {
-                  setEditingApplication(app);
-                  setIsAddModalOpen(true);
-                }}
-                onDeleteApplication={handleDeleteApplication}
-                onGenerateCoverLetter={handleOpenStudioForApp}
-                onViewDetails={(app) => setInspectingApplication(app)}
-              />
-            )}
-          </div>
-        )}
+            </>
+          )}
 
-        {/* Cover Letter Studio Tab */}
-        {activeTab === 'cover-letter' && (
-          <CoverLetterStudio
-            applications={applications}
-            selectedAppForLetter={selectedAppForLetter}
-            userProfile={userProfile}
-            onSaveCoverLetter={handleSaveCoverLetter}
-            onLinkLetterToApplication={handleLinkLetterToApp}
-          />
-        )}
+          {/* Cover Letter Studio Tab */}
+          {activeTab === 'cover-letter' && (
+            <CoverLetterStudio
+              applications={applications}
+              selectedAppForLetter={selectedAppForLetter}
+              userProfile={userProfile}
+              onSaveCoverLetter={handleSaveCoverLetter}
+              onLinkLetterToApplication={handleLinkLetterToApp}
+            />
+          )}
 
-        {/* Job Link Vault Tab */}
-        {activeTab === 'vault' && (
-          <JobVault
-            applications={applications}
-            onOpenAddModal={() => {
-              setEditingApplication(null);
-              setIsAddModalOpen(true);
-            }}
-            onGenerateCoverLetter={handleOpenStudioForApp}
-          />
-        )}
-      </main>
+          {/* Job Link Vault Tab */}
+          {activeTab === 'vault' && (
+            <JobVault
+              applications={applications}
+              onOpenAddModal={() => {
+                setEditingApplication(null);
+                setIsAddModalOpen(true);
+              }}
+              onGenerateCoverLetter={handleOpenStudioForApp}
+            />
+          )}
+        </main>
+      </div>
 
       {/* Add / Edit Application Modal */}
       <AddApplicationModal
@@ -358,7 +315,7 @@ export default function Home() {
         onGenerateCoverLetter={handleOpenStudioForApp}
       />
 
-      {/* User Profile & Master Template Modal */}
+      {/* User Profile Modal */}
       <ProfileModal
         isOpen={isProfileModalOpen}
         onClose={() => setIsProfileModalOpen(false)}

@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { Application, ApplicationStatus, JobType, WorkMode } from '@/types';
-import { X, Sparkles, Plus, Save, Building, Link2, MapPin, DollarSign } from 'lucide-react';
+import { X, Sparkles, Save, Building, Link2 } from 'lucide-react';
 
 interface AddApplicationModalProps {
   isOpen: boolean;
@@ -55,7 +55,7 @@ export const AddApplicationModal: React.FC<AddApplicationModalProps> = ({
       setJobType('Full-time');
       setWorkMode('Remote');
       setLocation('Bengaluru / Remote');
-      setSalary('');
+      setSalary('$145,000 - $170,000');
       setFitScore(90);
       setJobDescription('');
       setNotes('');
@@ -95,37 +95,37 @@ export const AddApplicationModal: React.FC<AddApplicationModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-fade-in">
-      <div className="bg-[#101726] border border-[#1f2b42] rounded-3xl w-full max-w-2xl max-h-[90vh] overflow-y-auto shadow-2xl">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fade-in">
+      <div className="bg-[#16171c] border border-[#202229] rounded-2xl w-full max-w-xl max-h-[90vh] overflow-y-auto shadow-2xl">
         {/* Modal Header */}
-        <div className="sticky top-0 bg-[#101726]/95 backdrop-blur-md border-b border-[#1f2b42] px-6 py-4 flex items-center justify-between z-10">
+        <div className="sticky top-0 bg-[#16171c]/95 backdrop-blur-md border-b border-[#202229] px-6 py-4 flex items-center justify-between z-10">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-xl bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center text-indigo-400">
+            <div className="w-8 h-8 rounded-xl bg-[#201d14] border border-[#3b321c] flex items-center justify-center text-[#e5a83b]">
               <Building className="w-4 h-4" />
             </div>
             <div>
               <h3 className="text-sm font-bold text-white">
-                {initialData ? 'Edit Application' : 'Log New Application'}
+                {initialData ? 'Edit Application' : 'Log Application'}
               </h3>
-              <p className="text-[11px] text-slate-400">
-                Track off-campus career links & generate matching cover letters
+              <p className="text-[11px] text-[#6c707e]">
+                Track company career links & auto-generate matching cover letters
               </p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-[#182338] transition-all"
+            className="p-1.5 rounded-lg text-[#8a8d98] hover:text-white hover:bg-[#1f2129] transition-all"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
         {/* Modal Form */}
-        <form onSubmit={handleSubmit} className="p-6 space-y-4 text-xs">
+        <form onSubmit={handleSubmit} className="p-6 space-y-3.5 text-xs">
           {/* Company & Role */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             <div>
-              <label className="block text-[11px] font-semibold text-slate-300 mb-1">
+              <label className="block text-[10px] font-bold uppercase tracking-wider text-[#6c707e] mb-1">
                 Company Name *
               </label>
               <input
@@ -133,53 +133,52 @@ export const AddApplicationModal: React.FC<AddApplicationModalProps> = ({
                 type="text"
                 value={company}
                 onChange={(e) => setCompany(e.target.value)}
-                placeholder="e.g. Stripe, DoorDash, Atlassian"
-                className="w-full px-3.5 py-2.5 bg-[#090d16] border border-[#1f2b42] rounded-xl text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500"
+                placeholder="e.g. Astro, Stripe, Tinybird"
+                className="w-full px-3.5 py-2.5 bg-[#111216] border border-[#202229] rounded-xl text-white focus:outline-none focus:border-[#e5a83b]"
               />
             </div>
 
             <div>
-              <label className="block text-[11px] font-semibold text-slate-300 mb-1">
-                Job Title / Role *
+              <label className="block text-[10px] font-bold uppercase tracking-wider text-[#6c707e] mb-1">
+                Role Title *
               </label>
               <input
                 required
                 type="text"
                 value={role}
                 onChange={(e) => setRole(e.target.value)}
-                placeholder="e.g. Backend Engineer, SWE Intern"
-                className="w-full px-3.5 py-2.5 bg-[#090d16] border border-[#1f2b42] rounded-xl text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500"
+                placeholder="e.g. Senior Software Engineer"
+                className="w-full px-3.5 py-2.5 bg-[#111216] border border-[#202229] rounded-xl text-white focus:outline-none focus:border-[#e5a83b]"
               />
             </div>
           </div>
 
           {/* Job Links */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             <div>
-              <label className="block text-[11px] font-semibold text-slate-300 mb-1 flex items-center gap-1.5">
-                <Link2 className="w-3.5 h-3.5 text-indigo-400" />
-                <span>Job Posting / Career Page URL</span>
+              <label className="block text-[10px] font-bold uppercase tracking-wider text-[#6c707e] mb-1 flex items-center gap-1.5">
+                <Link2 className="w-3.5 h-3.5 text-[#e5a83b]" />
+                <span>Job Posting / Career URL</span>
               </label>
               <input
                 type="url"
                 value={jobUrl}
                 onChange={(e) => setJobUrl(e.target.value)}
-                placeholder="https://company.com/careers/job/..."
-                className="w-full px-3.5 py-2.5 bg-[#090d16] border border-[#1f2b42] rounded-xl text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500"
+                placeholder="https://company.com/careers/..."
+                className="w-full px-3.5 py-2.5 bg-[#111216] border border-[#202229] rounded-xl text-white focus:outline-none focus:border-[#e5a83b]"
               />
             </div>
 
             <div>
-              <label className="block text-[11px] font-semibold text-slate-300 mb-1 flex items-center gap-1.5">
-                <Link2 className="w-3.5 h-3.5 text-slate-400" />
-                <span>Application Portal / Workday URL (Optional)</span>
+              <label className="block text-[10px] font-bold uppercase tracking-wider text-[#6c707e] mb-1">
+                Salary
               </label>
               <input
-                type="url"
-                value={applicationUrl}
-                onChange={(e) => setApplicationUrl(e.target.value)}
-                placeholder="https://myworkdayjobs.com/..."
-                className="w-full px-3.5 py-2.5 bg-[#090d16] border border-[#1f2b42] rounded-xl text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500"
+                type="text"
+                value={salary}
+                onChange={(e) => setSalary(e.target.value)}
+                placeholder="e.g. $145,000 - $170,000"
+                className="w-full px-3.5 py-2.5 bg-[#111216] border border-[#202229] rounded-xl text-white focus:outline-none focus:border-[#e5a83b]"
               />
             </div>
           </div>
@@ -187,16 +186,16 @@ export const AddApplicationModal: React.FC<AddApplicationModalProps> = ({
           {/* Status, Job Type, Work Mode */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
-              <label className="block text-[11px] font-semibold text-slate-300 mb-1">
-                Application Status
+              <label className="block text-[10px] font-bold uppercase tracking-wider text-[#6c707e] mb-1">
+                Status
               </label>
               <select
                 value={status}
                 onChange={(e) => setStatus(e.target.value as ApplicationStatus)}
-                className="w-full px-3 py-2 bg-[#090d16] border border-[#1f2b42] rounded-xl text-white focus:outline-none focus:border-indigo-500"
+                className="w-full px-3 py-2 bg-[#111216] border border-[#202229] rounded-xl text-white focus:outline-none focus:border-[#e5a83b]"
               >
                 <option value="applied">Applied</option>
-                <option value="screening">Screening / OA</option>
+                <option value="screening">Screening</option>
                 <option value="interview">Interview</option>
                 <option value="offer">Offer</option>
                 <option value="rejected">Rejected</option>
@@ -204,68 +203,23 @@ export const AddApplicationModal: React.FC<AddApplicationModalProps> = ({
             </div>
 
             <div>
-              <label className="block text-[11px] font-semibold text-slate-300 mb-1">
-                Job Type
+              <label className="block text-[10px] font-bold uppercase tracking-wider text-[#6c707e] mb-1">
+                Type
               </label>
               <select
                 value={jobType}
                 onChange={(e) => setJobType(e.target.value as JobType)}
-                className="w-full px-3 py-2 bg-[#090d16] border border-[#1f2b42] rounded-xl text-white focus:outline-none focus:border-indigo-500"
+                className="w-full px-3 py-2 bg-[#111216] border border-[#202229] rounded-xl text-white focus:outline-none focus:border-[#e5a83b]"
               >
                 <option value="Full-time">Full-time</option>
                 <option value="Internship">Internship</option>
                 <option value="Contract">Contract</option>
-                <option value="Part-time">Part-time</option>
               </select>
             </div>
 
             <div>
-              <label className="block text-[11px] font-semibold text-slate-300 mb-1">
-                Work Mode
-              </label>
-              <select
-                value={workMode}
-                onChange={(e) => setWorkMode(e.target.value as WorkMode)}
-                className="w-full px-3 py-2 bg-[#090d16] border border-[#1f2b42] rounded-xl text-white focus:outline-none focus:border-indigo-500"
-              >
-                <option value="Remote">Remote</option>
-                <option value="Hybrid">Hybrid</option>
-                <option value="On-site">On-site</option>
-              </select>
-            </div>
-          </div>
-
-          {/* Location, Salary, Fit */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div>
-              <label className="block text-[11px] font-semibold text-slate-300 mb-1">
-                Location
-              </label>
-              <input
-                type="text"
-                value={location}
-                onChange={(e) => setLocation(e.target.value)}
-                placeholder="e.g. Bengaluru, Remote"
-                className="w-full px-3 py-2 bg-[#090d16] border border-[#1f2b42] rounded-xl text-white focus:outline-none focus:border-indigo-500"
-              />
-            </div>
-
-            <div>
-              <label className="block text-[11px] font-semibold text-slate-300 mb-1">
-                Salary / Compensation
-              </label>
-              <input
-                type="text"
-                value={salary}
-                onChange={(e) => setSalary(e.target.value)}
-                placeholder="e.g. ₹20,00,000 / $120,000"
-                className="w-full px-3 py-2 bg-[#090d16] border border-[#1f2b42] rounded-xl text-white focus:outline-none focus:border-indigo-500"
-              />
-            </div>
-
-            <div>
-              <label className="block text-[11px] font-semibold text-slate-300 mb-1">
-                Match / Fit Score ({fitScore}%)
+              <label className="block text-[10px] font-bold uppercase tracking-wider text-[#6c707e] mb-1">
+                Fit Score ({fitScore}%)
               </label>
               <input
                 type="range"
@@ -273,45 +227,45 @@ export const AddApplicationModal: React.FC<AddApplicationModalProps> = ({
                 max="100"
                 value={fitScore}
                 onChange={(e) => setFitScore(Number(e.target.value))}
-                className="w-full h-2 bg-[#090d16] rounded-lg accent-indigo-500 cursor-pointer mt-2"
+                className="w-full h-2 bg-[#111216] rounded-lg accent-[#e5a83b] cursor-pointer mt-2"
               />
             </div>
           </div>
 
           {/* Job Description */}
           <div>
-            <label className="block text-[11px] font-semibold text-slate-300 mb-1">
-              Job Description (JD)
+            <label className="block text-[10px] font-bold uppercase tracking-wider text-[#6c707e] mb-1">
+              Job Description (for AI Cover Letter generation)
             </label>
             <textarea
               rows={3}
               value={jobDescription}
               onChange={(e) => setJobDescription(e.target.value)}
-              placeholder="Paste job description text here for quick reference and AI cover letter generation..."
-              className="w-full px-3 py-2 bg-[#090d16] border border-[#1f2b42] rounded-xl text-white placeholder-slate-600 focus:outline-none focus:border-indigo-500 font-mono text-[11px]"
+              placeholder="Paste job description text from the company career page..."
+              className="w-full px-3 py-2 bg-[#111216] border border-[#202229] rounded-xl text-white placeholder-[#555866] focus:outline-none focus:border-[#e5a83b] font-mono text-[11px]"
             />
           </div>
 
           {/* Notes */}
           <div>
-            <label className="block text-[11px] font-semibold text-slate-300 mb-1">
-              Referral / Recruiter Notes
+            <label className="block text-[10px] font-bold uppercase tracking-wider text-[#6c707e] mb-1">
+              Notes / Referral
             </label>
             <input
               type="text"
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
-              placeholder="e.g. Referral sent by Rahul, OA due on Monday"
-              className="w-full px-3 py-2 bg-[#090d16] border border-[#1f2b42] rounded-xl text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500"
+              placeholder="e.g. Applied via career page, referred by team lead"
+              className="w-full px-3 py-2 bg-[#111216] border border-[#202229] rounded-xl text-white focus:outline-none focus:border-[#e5a83b]"
             />
           </div>
 
           {/* Actions */}
-          <div className="pt-4 border-t border-[#1f2b42] flex flex-col sm:flex-row items-center justify-end gap-2.5">
+          <div className="pt-4 border-t border-[#202229] flex flex-col sm:flex-row items-center justify-end gap-2.5">
             <button
               type="button"
               onClick={onClose}
-              className="w-full sm:w-auto px-4 py-2 rounded-xl text-slate-400 hover:text-white hover:bg-[#182338] transition-colors"
+              className="w-full sm:w-auto px-4 py-2 rounded-xl text-[#8a8d98] hover:text-white"
             >
               Cancel
             </button>
@@ -320,19 +274,19 @@ export const AddApplicationModal: React.FC<AddApplicationModalProps> = ({
               type="button"
               onClick={handleSaveAndGenerateClick}
               disabled={!company || !role}
-              className="w-full sm:w-auto flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-600/20 hover:bg-indigo-600/30 text-indigo-300 border border-indigo-500/30 font-semibold transition-all"
+              className="w-full sm:w-auto flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-[#201d14] hover:bg-[#2e2717] text-[#e5a83b] border border-[#3b321c] font-bold transition-all"
             >
-              <Sparkles className="w-3.5 h-3.5 text-indigo-400" />
-              <span>Save & Generate Cover Letter</span>
+              <Sparkles className="w-3.5 h-3.5 stroke-[2.5]" />
+              <span>Save & Open Cover Letter</span>
             </button>
 
             <button
               type="submit"
               disabled={!company || !role}
-              className="w-full sm:w-auto flex items-center justify-center gap-1.5 px-5 py-2 rounded-xl bg-gradient-to-r from-indigo-600 to-indigo-500 hover:from-indigo-500 hover:to-indigo-400 text-white font-semibold shadow-lg shadow-indigo-600/30 transition-all"
+              className="w-full sm:w-auto flex items-center justify-center gap-1.5 px-5 py-2 rounded-xl bg-[#e5a83b] hover:bg-[#d69a30] text-[#111216] font-bold transition-all"
             >
-              <Save className="w-4 h-4" />
-              <span>{initialData ? 'Update Application' : 'Save Application'}</span>
+              <Save className="w-4 h-4 stroke-[2.5]" />
+              <span>{initialData ? 'Update' : 'Save Application'}</span>
             </button>
           </div>
         </form>

@@ -53,6 +53,19 @@ export const CoverLetterStudio: React.FC<CoverLetterStudioProps> = ({
   const [companyAddress, setCompanyAddress] = useState<string>(
     `${company} Careers Department`
   );
+  const [letterDate, setLetterDate] = useState<string>(
+    new Date().toISOString().split('T')[0]
+  );
+
+  const formatDisplayDate = (isoDate: string) => {
+    if (!isoDate) return '';
+    const d = new Date(`${isoDate}T00:00:00`);
+    return new Intl.DateTimeFormat('en-US', {
+      month: 'long',
+      day: 'numeric',
+      year: 'numeric',
+    }).format(d);
+  };
 
   const [isGenerating, setIsGenerating] = useState<boolean>(false);
   const [isDownloading, setIsDownloading] = useState<boolean>(false);
@@ -372,6 +385,25 @@ ${letterData.fullName}`;
               </div>
             </div>
 
+            {/* Date Picker */}
+            <div>
+              <label className="block text-[10px] font-bold uppercase tracking-wider text-[#6c707e] mb-1">
+                Letter Date
+              </label>
+              <input
+                type="date"
+                value={letterDate}
+                onChange={(e) => {
+                  setLetterDate(e.target.value);
+                  setLetterData((prev) => ({
+                    ...prev,
+                    date: formatDisplayDate(e.target.value),
+                  }));
+                }}
+                className="w-full px-3 py-2 bg-[#111216] border border-[#202229] rounded-xl text-white focus:outline-none focus:border-zinc-500"
+              />
+            </div>
+
             {/* Paste JD Textarea */}
             <div>
               <div className="flex items-center justify-between mb-1">
@@ -472,10 +504,10 @@ ${letterData.fullName}`;
                     lineHeight: '1.45',
                   }}
                 >
-                  <div>{letterData.senderAddress}</div>
-                  <div>{letterData.senderPhone}</div>
-                  <div>{letterData.senderEmail}</div>
-                  <div>{letterData.senderWebsite}</div>
+                  <div>{letterData.senderAddress || userProfile.address}</div>
+                  <div>{letterData.senderEmail || userProfile.email}</div>
+                  <div>{letterData.senderPhone || userProfile.phone}</div>
+                  <div>{letterData.senderWebsite || userProfile.website}</div>
                 </div>
               </div>
 

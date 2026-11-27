@@ -504,10 +504,54 @@ ${letterData.fullName}`;
                     lineHeight: '1.45',
                   }}
                 >
-                  <div>{letterData.senderAddress || userProfile.address}</div>
-                  <div>{letterData.senderEmail || userProfile.email}</div>
-                  <div>{letterData.senderPhone || userProfile.phone}</div>
-                  <div>{letterData.senderWebsite || userProfile.website}</div>
+                  <div
+                    contentEditable
+                    suppressContentEditableWarning
+                    onBlur={(e) =>
+                      setLetterData((prev) => ({
+                        ...prev,
+                        senderAddress: e.currentTarget.innerText,
+                      }))
+                    }
+                  >
+                    {letterData.senderAddress || userProfile.address || 'City, Country'}
+                  </div>
+                  <div
+                    contentEditable
+                    suppressContentEditableWarning
+                    onBlur={(e) =>
+                      setLetterData((prev) => ({
+                        ...prev,
+                        senderEmail: e.currentTarget.innerText,
+                      }))
+                    }
+                  >
+                    {letterData.senderEmail || userProfile.email || 'email@example.com'}
+                  </div>
+                  <div
+                    contentEditable
+                    suppressContentEditableWarning
+                    onBlur={(e) =>
+                      setLetterData((prev) => ({
+                        ...prev,
+                        senderPhone: e.currentTarget.innerText,
+                      }))
+                    }
+                  >
+                    {letterData.senderPhone || userProfile.phone || '+91 00000 00000'}
+                  </div>
+                  <div
+                    contentEditable
+                    suppressContentEditableWarning
+                    onBlur={(e) =>
+                      setLetterData((prev) => ({
+                        ...prev,
+                        senderWebsite: e.currentTarget.innerText,
+                      }))
+                    }
+                  >
+                    {letterData.senderWebsite || userProfile.website || 'https://yourportfolio.com'}
+                  </div>
                 </div>
               </div>
 

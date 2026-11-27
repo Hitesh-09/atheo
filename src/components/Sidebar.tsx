@@ -5,7 +5,6 @@ import {
   LayoutGrid,
   Sparkles,
   Bookmark,
-  BarChart2,
   User,
   Settings,
   Link2,
@@ -13,13 +12,16 @@ import {
   Lock,
   Mail,
   Calendar,
+  FileText,
+  Code2,
 } from 'lucide-react';
 import { UserProfile } from '@/types';
 
 interface SidebarProps {
-  activeTab: 'tracker' | 'activity' | 'cover-letter' | 'vault';
-  setActiveTab: (tab: 'tracker' | 'activity' | 'cover-letter' | 'vault') => void;
-  onOpenProfileModal: () => void;
+  activeTab: 'tracker' | 'activity' | 'resumes' | 'cover-letter' | 'vault';
+  setActiveTab: (tab: 'tracker' | 'activity' | 'resumes' | 'cover-letter' | 'vault') => void;
+  onOpenProfileViewModal: () => void;
+  onOpenProfileEditModal: () => void;
   totalApplications: number;
   userProfile: UserProfile;
 }
@@ -27,7 +29,8 @@ interface SidebarProps {
 export const Sidebar: React.FC<SidebarProps> = ({
   activeTab,
   setActiveTab,
-  onOpenProfileModal,
+  onOpenProfileViewModal,
+  onOpenProfileEditModal,
   totalApplications,
   userProfile,
 }) => {
@@ -73,7 +76,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               </span>
             </button>
 
-            {/* Weekly Activity (Moved to Sidebar per user request) */}
+            {/* Weekly Activity */}
             <button
               onClick={() => setActiveTab('activity')}
               className={`w-full flex items-center justify-between px-3 py-2 rounded-xl font-medium transition-all ${
@@ -92,6 +95,26 @@ export const Sidebar: React.FC<SidebarProps> = ({
               </div>
             </button>
 
+            {/* Resume & CV Vault */}
+            <button
+              onClick={() => setActiveTab('resumes')}
+              className={`w-full flex items-center justify-between px-3 py-2 rounded-xl font-medium transition-all ${
+                activeTab === 'resumes'
+                  ? 'bg-[#1b1d24] text-white border border-[#262832]'
+                  : 'text-[#8a8d98] hover:text-white hover:bg-[#16171d]'
+              }`}
+            >
+              <div className="flex items-center gap-2.5">
+                <FileText
+                  className={`w-4 h-4 ${
+                    activeTab === 'resumes' ? 'text-[#e5a83b]' : 'text-[#8a8d98]'
+                  }`}
+                />
+                <span>Resume & CV</span>
+              </div>
+            </button>
+
+            {/* Cover Letter Studio */}
             <button
               onClick={() => setActiveTab('cover-letter')}
               className={`w-full flex items-center justify-between px-3 py-2 rounded-xl font-medium transition-all ${
@@ -112,6 +135,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               </div>
             </button>
 
+            {/* Job Link Vault */}
             <button
               onClick={() => setActiveTab('vault')}
               className={`w-full flex items-center justify-between px-3 py-2 rounded-xl font-medium transition-all ${
@@ -138,8 +162,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
             General
           </div>
           <nav className="space-y-1">
+            {/* Clicking Profile shows profile details in view-only mode */}
             <button
-              onClick={onOpenProfileModal}
+              onClick={onOpenProfileViewModal}
               className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-[#8a8d98] hover:text-white hover:bg-[#16171d] transition-all"
             >
               <User className="w-4 h-4 text-[#8a8d98]" />
@@ -147,7 +172,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             </button>
 
             <button
-              onClick={onOpenProfileModal}
+              onClick={onOpenProfileViewModal}
               className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-[#8a8d98] hover:text-white hover:bg-[#16171d] transition-all"
             >
               <Settings className="w-4 h-4 text-[#8a8d98]" />
@@ -157,13 +182,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
         </div>
       </div>
 
-      {/* Bottom User Card */}
+      {/* Bottom User Card: Clicking here opens the Edit Profile mode */}
       <div className="p-3 border-t border-[#202229] space-y-3">
         <div
-          onClick={onOpenProfileModal}
-          className="flex items-center gap-2.5 p-2 rounded-xl hover:bg-[#17181f] cursor-pointer transition-colors"
+          onClick={onOpenProfileEditModal}
+          title="Click to edit your profile details"
+          className="flex items-center gap-2.5 p-2 rounded-xl hover:bg-[#17181f] cursor-pointer transition-colors group"
         >
-          <div className="w-8 h-8 rounded-full bg-[#1e2029] border border-[#2a2d38] flex items-center justify-center font-bold text-xs text-[#e5a83b]">
+          <div className="w-8 h-8 rounded-full bg-[#1e2029] border border-[#2a2d38] group-hover:border-[#e5a83b] flex items-center justify-center font-bold text-xs text-[#e5a83b]">
             {userProfile.fullName
               ? userProfile.fullName
                   .split(' ')
@@ -173,21 +199,32 @@ export const Sidebar: React.FC<SidebarProps> = ({
               : 'HK'}
           </div>
           <div className="flex-1 truncate">
-            <div className="font-semibold text-white text-xs truncate">
+            <div className="font-semibold text-white text-xs truncate group-hover:text-[#e5a83b] transition-colors">
               {userProfile.fullName || 'Hitesh Kumar'}
             </div>
             <div className="text-[10px] text-[#6c707e] truncate">
-              {userProfile.titleSuffix || 'Software Engineer'}
+              {userProfile.titleSuffix || 'Software Engineer'} • Edit
             </div>
           </div>
         </div>
 
-        {/* Quick Copy Link Icons */}
+        {/* Quick Copy Link Icons Row */}
         <div>
           <div className="text-[9px] uppercase font-bold text-[#555866] px-2 mb-1">
             Quick Copy
           </div>
           <div className="flex items-center justify-between px-1">
+            <button
+              onClick={() => {
+                navigator.clipboard.writeText(userProfile.github);
+                alert('GitHub URL copied!');
+              }}
+              title="Copy GitHub URL"
+              className="p-1.5 rounded-lg text-[#8a8d98] hover:text-[#e5a83b] hover:bg-[#1a1b22] transition-colors"
+            >
+              <Code2 className="w-3.5 h-3.5" />
+            </button>
+
             <button
               onClick={() => {
                 navigator.clipboard.writeText(userProfile.linkedin);
@@ -208,17 +245,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
               className="p-1.5 rounded-lg text-[#8a8d98] hover:text-[#e5a83b] hover:bg-[#1a1b22] transition-colors"
             >
               <Globe className="w-3.5 h-3.5" />
-            </button>
-
-            <button
-              onClick={() => {
-                navigator.clipboard.writeText(userProfile.github);
-                alert('GitHub copied!');
-              }}
-              title="Copy GitHub"
-              className="p-1.5 rounded-lg text-[#8a8d98] hover:text-[#e5a83b] hover:bg-[#1a1b22] transition-colors"
-            >
-              <Lock className="w-3.5 h-3.5" />
             </button>
 
             <button

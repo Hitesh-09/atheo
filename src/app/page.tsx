@@ -9,17 +9,23 @@ import {
   saveStoredCoverLetters,
   getStoredUserProfile,
   saveStoredUserProfile,
+  getStoredResumes,
+  saveStoredResumes,
+  ResumeItem,
   DEFAULT_USER_PROFILE,
   INITIAL_APPLICATIONS,
+  DEFAULT_RESUMES,
 } from '@/lib/storage';
 import { Sidebar } from '@/components/Sidebar';
 import { TopHeader } from '@/components/TopHeader';
 import { PeriodTracker } from '@/components/PeriodTracker';
 import { ApplicationsTable } from '@/components/ApplicationsTable';
 import { ActivityPage } from '@/components/ActivityPage';
+import { ResumeVaultPage } from '@/components/ResumeVaultPage';
 import { JobVault } from '@/components/JobVault';
 import { CoverLetterStudio } from '@/components/CoverLetterStudio';
 import { AddApplicationModal } from '@/components/AddApplicationModal';
+import { ProfileViewModal } from '@/components/ProfileViewModal';
 import { ProfileModal } from '@/components/ProfileModal';
 import { ApplicationDetailsModal } from '@/components/ApplicationDetailsModal';
 
@@ -28,20 +34,23 @@ export default function Home() {
   const [applications, setApplications] = useState<Application[]>(INITIAL_APPLICATIONS);
   const [coverLetters, setCoverLetters] = useState<CoverLetterData[]>([]);
   const [userProfile, setUserProfile] = useState<UserProfile>(DEFAULT_USER_PROFILE);
+  const [resumes, setResumes] = useState<ResumeItem[]>(DEFAULT_RESUMES);
 
-  const [activeTab, setActiveTab] = useState<'tracker' | 'activity' | 'cover-letter' | 'vault'>('tracker');
+  const [activeTab, setActiveTab] = useState<'tracker' | 'activity' | 'resumes' | 'cover-letter' | 'vault'>('tracker');
 
   // Modals
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [editingApplication, setEditingApplication] = useState<Application | null>(null);
   const [inspectingApplication, setInspectingApplication] = useState<Application | null>(null);
-  const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
+  const [isProfileViewOpen, setIsProfileViewOpen] = useState(false);
+  const [isProfileEditOpen, setIsProfileEditOpen] = useState(false);
   const [selectedAppForLetter, setSelectedAppForLetter] = useState<Application | null>(null);
 
   useEffect(() => {
     setApplications(getStoredApplications());
     setCoverLetters(getStoredCoverLetters());
     setUserProfile(getStoredUserProfile());
+    setResumes(getStoredResumes());
     setMounted(true);
   }, []);
 
@@ -60,6 +69,11 @@ export default function Home() {
     saveStoredUserProfile(newProfile);
   };
 
+  const updateResumes = (newResumes: ResumeItem[]) => {
+    setResumes(newResumes);
+    saveStoredResumes(newResumes);
+  };
+
   const handleUpdateStatus = (id: string, newStatus: ApplicationStatus) => {
     const updated = applications.map((app) =>
       app.id === id
@@ -74,6 +88,21 @@ export default function Home() {
         updatedAt: new Date().toISOString(),
       });
     }
+  };
+
+  // Update which resume is attached to which company
+  const handleUpdateAppResume = (appId: string, resumeVersion: string) => {
+    const updated = applications.map((app) =>
+      app.id === appId
+        ? { ...app, resumeVersion, updatedAt: new Date().toISOString() }
+        : app
+    );
+    updateApplications(updated);
+  };
+
+  // Add new resume version
+  const handleAddResumeVersion = (newResume: ResumeItem) => {
+    updateResumes([...resumes, newResume]);
   };
 
   const handleSaveApplication = (
@@ -95,6 +124,7 @@ export default function Home() {
       const newApp: Application = {
         id: `app-${Date.now()}`,
         ...data,
+        resumeVersion: resumes[0]?.name || 'Full Stack Engineer Resume',
         createdAt: new Date().toISOString(),
         updatedAt: new Date().toISOString(),
       };
@@ -108,6 +138,7 @@ export default function Home() {
     const newApp: Application = {
       id: `app-${Date.now()}`,
       ...data,
+      resumeVersion: resumes[0]?.name || 'Full Stack Engineer Resume',
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
     };
@@ -153,11 +184,12 @@ export default function Home() {
 
   const handleExportData = () => {
     const backup = {
-      version: '1.0',
+      version: '1.1',
       exportedAt: new Date().toISOString(),
       applications,
       coverLetters,
       userProfile,
+      resumes,
     };
     const blob = new Blob([JSON.stringify(backup, null, 2)], {
       type: 'application/json',
@@ -186,6 +218,9 @@ export default function Home() {
         if (parsed.userProfile) {
           updateUserProfile(parsed.userProfile);
         }
+        if (parsed.resumes && Array.isArray(parsed.resumes)) {
+          updateResumes(parsed.resumes);
+        }
         alert('Data successfully restored!');
       } catch (err) {
         alert('Invalid JSON file format.');
@@ -209,6 +244,8 @@ export default function Home() {
         return 'Job Tracker';
       case 'activity':
         return 'Weekly Activity & Trends';
+      case 'resumes':
+        return 'Resume & CV Vault';
       case 'cover-letter':
         return 'Cover Letter Studio';
       case 'vault':
@@ -224,7 +261,8 @@ export default function Home() {
       <Sidebar
         activeTab={activeTab}
         setActiveTab={setActiveTab}
-        onOpenProfileModal={() => setIsProfileModalOpen(true)}
+        onOpenProfileViewModal={() => setIsProfileViewOpen(true)}
+        onOpenProfileEditModal={() => setIsProfileEditOpen(true)}
         totalApplications={applications.length}
         userProfile={userProfile}
       />
@@ -265,7 +303,7 @@ export default function Home() {
             </>
           )}
 
-          {/* TAB 2: Weekly Activity & Trends (Moved from Dashboard to Sidebar Page) */}
+          {/* TAB 2: Weekly Activity & Trends */}
           {activeTab === 'activity' && (
             <ActivityPage
               applications={applications}
@@ -273,7 +311,18 @@ export default function Home() {
             />
           )}
 
-          {/* TAB 3: Cover Letter Studio Tab */}
+          {/* TAB 3: Resume & CV Vault (Company Tracker & PDF Download) */}
+          {activeTab === 'resumes' && (
+            <ResumeVaultPage
+              applications={applications}
+              resumes={resumes}
+              userProfile={userProfile}
+              onUpdateAppResume={handleUpdateAppResume}
+              onAddResumeVersion={handleAddResumeVersion}
+            />
+          )}
+
+          {/* TAB 4: Cover Letter Studio Tab */}
           {activeTab === 'cover-letter' && (
             <CoverLetterStudio
               applications={applications}
@@ -284,7 +333,7 @@ export default function Home() {
             />
           )}
 
-          {/* TAB 4: Job Link Vault Tab */}
+          {/* TAB 5: Job Link Vault Tab */}
           {activeTab === 'vault' && (
             <JobVault
               applications={applications}
@@ -323,10 +372,18 @@ export default function Home() {
         onGenerateCoverLetter={handleOpenStudioForApp}
       />
 
-      {/* User Profile Modal */}
+      {/* Read-Only Profile View Modal (Triggered by clicking Profile in sidebar) */}
+      <ProfileViewModal
+        isOpen={isProfileViewOpen}
+        onClose={() => setIsProfileViewOpen(false)}
+        profile={userProfile}
+        onOpenEdit={() => setIsProfileEditOpen(true)}
+      />
+
+      {/* Edit Profile Modal (Triggered by clicking user name at bottom of sidebar) */}
       <ProfileModal
-        isOpen={isProfileModalOpen}
-        onClose={() => setIsProfileModalOpen(false)}
+        isOpen={isProfileEditOpen}
+        onClose={() => setIsProfileEditOpen(false)}
         profile={userProfile}
         onSaveProfile={updateUserProfile}
       />

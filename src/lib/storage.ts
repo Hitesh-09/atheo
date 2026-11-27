@@ -1,5 +1,39 @@
 import { Application, CoverLetterData, UserProfile } from '@/types';
 
+export interface ResumeItem {
+  id: string;
+  name: string;
+  targetRole: string;
+  filename: string;
+  lastUpdated: string;
+  isDefault?: boolean;
+}
+
+export const DEFAULT_RESUMES: ResumeItem[] = [
+  {
+    id: 'res-1',
+    name: 'Full Stack Engineer Resume',
+    targetRole: 'Full Stack / Next.js / TypeScript',
+    filename: 'Hitesh_Kumar_FullStack_Resume.pdf',
+    lastUpdated: 'Nov 20, 2026',
+    isDefault: true,
+  },
+  {
+    id: 'res-2',
+    name: 'Backend & Cloud Systems Resume',
+    targetRole: 'Backend / Python / Node / Microservices',
+    filename: 'Hitesh_Kumar_Backend_Resume.pdf',
+    lastUpdated: 'Nov 15, 2026',
+  },
+  {
+    id: 'res-3',
+    name: 'General Software Engineering CV',
+    targetRole: 'Software Engineer / SDE / Off-Campus',
+    filename: 'Hitesh_Kumar_Software_Engineer_CV.pdf',
+    lastUpdated: 'Nov 10, 2026',
+  },
+];
+
 export const DEFAULT_USER_PROFILE: UserProfile = {
   fullName: 'Hitesh Kumar',
   titleSuffix: 'Software Engineer',
@@ -172,6 +206,7 @@ const STORAGE_KEYS = {
   APPLICATIONS: 'atheo_applications_v1',
   COVER_LETTERS: 'atheo_cover_letters_v1',
   USER_PROFILE: 'atheo_user_profile_v1',
+  RESUMES: 'atheo_resumes_v1',
 };
 
 export const getStoredApplications = (): Application[] => {
@@ -239,5 +274,29 @@ export const saveStoredUserProfile = (profile: UserProfile): void => {
     localStorage.setItem(STORAGE_KEYS.USER_PROFILE, JSON.stringify(profile));
   } catch (err) {
     console.error('Failed to save user profile to localStorage', err);
+  }
+};
+
+export const getStoredResumes = (): ResumeItem[] => {
+  if (typeof window === 'undefined') return DEFAULT_RESUMES;
+  try {
+    const raw = localStorage.getItem(STORAGE_KEYS.RESUMES);
+    if (!raw) {
+      localStorage.setItem(STORAGE_KEYS.RESUMES, JSON.stringify(DEFAULT_RESUMES));
+      return DEFAULT_RESUMES;
+    }
+    return JSON.parse(raw);
+  } catch (err) {
+    console.error('Failed to read resumes from localStorage', err);
+    return DEFAULT_RESUMES;
+  }
+};
+
+export const saveStoredResumes = (resumes: ResumeItem[]): void => {
+  if (typeof window === 'undefined') return;
+  try {
+    localStorage.setItem(STORAGE_KEYS.RESUMES, JSON.stringify(resumes));
+  } catch (err) {
+    console.error('Failed to save resumes to localStorage', err);
   }
 };

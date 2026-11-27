@@ -18,6 +18,7 @@ export interface Application {
   jobDescription?: string;
   notes?: string;
   coverLetterId?: string;
+  resumeVersion?: string;
   createdAt: string;
   updatedAt: string;
 }

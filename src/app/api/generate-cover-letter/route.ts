@@ -17,31 +17,26 @@ export async function POST(request: Request) {
     if (apiKey) {
       try {
         const prompt = `You are an expert career consultant and cover letter writer.
-A user is applying for a job and needs their cover letter tailored to a specific job description (JD).
-Crucially, you MUST maintain the exact professional tone, voice, and structure of this preset template:
+Write a tailored, one-page cover letter for ${body.userProfile.fullName || 'the candidate'} (${body.userProfile.titleSuffix || 'Software Engineer'}) applying for ${body.role} at ${body.company}.
 
-Template Guidelines:
-- Author: ${body.userProfile.fullName} (${body.userProfile.titleSuffix})
-- Recipient: ${body.recipientName || 'Hiring Team'}, ${body.recipientTitle || 'Recruitment Lead'} at ${body.company}
-- Style: Professional, approachable, confident, and specific.
-- Must include:
-  1. An enthusiastic introduction stating the role (${body.role}) at ${body.company} and how they learned of it.
-  2. A body paragraph detailing technical/professional fitness for the role based on their profile: ${body.userProfile.skills.join(', ')}.
-  3. Exactly 3 bullet points with quantifiable achievements matching keywords in the JD.
-  4. A company alignment paragraph expressing passion for ${body.company}'s mission/product.
-  5. A closing paragraph offering to meet at earliest convenience, contact info (${body.userProfile.phone}, ${body.userProfile.email}), and thanking them.
+You MUST strictly follow these exact guidelines:
+1. Keep it a concise 3-to-4 paragraph one-page letter that highlights fitness for the advertised role.
+2. Opening paragraph (introParagraph): Start with how the candidate found out about the career opening (e.g., ${body.company}'s careers page) and why they are specifically interested in the ${body.role} position at ${body.company}. Use the exact company name and role title.
+3. Tone: Use clear, readable words — professional and approachable, not overly formal.
+4. Body paragraph 1 (bodyParagraph1): Provide specific examples of why the candidate is the right person for the ${body.role} role, directly addressing the responsibilities and requirements in the Job Description below.
+5. Bullet points (bulletPoints): Provide exactly 3 bullet points that include numbers/metrics showcasing achievements and showing what the candidate can bring to ${body.company} (not just describing past jobs). Use the candidate's real skills (${body.userProfile.skills.join(', ') || 'full-stack engineering'}) and achievements (${body.userProfile.keyAchievements.join('; ') || 'scalable systems'}).
+6. Body paragraph 2 (bodyParagraph2): Express genuine passion and excitement to be part of ${body.company} and the team, tied to their mission/responsibilities in the JD.
+7. Closing paragraph (closingParagraph): Provide contact information (${body.userProfile.phone || ''}, ${body.userProfile.email || ''}) and how they prefer to be reached, offer to meet at the reader's earliest convenience, thank them for their time and attention, and state that they look forward to hearing from them soon.
 
 Job Title: ${body.role}
 Company: ${body.company}
 Job Description:
-${body.jobDescription || 'Standard software engineering and modern technology responsibilities.'}
+${body.jobDescription || 'Standard software engineering responsibilities.'}
 
-User Profile & Achievements:
-${body.userProfile.experienceSummary}
-Achievements:
-${body.userProfile.keyAchievements.join('\n')}
+Candidate Summary:
+${body.userProfile.experienceSummary || 'Experienced Software Engineer.'}
 
-Return ONLY valid JSON matching this structure:
+Return ONLY valid JSON matching this exact structure:
 {
   "introParagraph": "...",
   "bodyParagraph1": "...",

@@ -7,11 +7,9 @@ import {
   ExternalLink,
   Sparkles,
   Trash2,
-  Edit2,
   Star,
   Copy,
   Check,
-  ChevronDown,
 } from 'lucide-react';
 
 interface ApplicationsTableProps {
@@ -48,8 +46,8 @@ export const ApplicationsTable: React.FC<ApplicationsTableProps> = ({
   const filteredApps = applications.filter((app) => {
     const matchesSearch =
       app.company.toLowerCase().includes(search.toLowerCase()) ||
-      app.role.toLowerCase().includes(search.toLowerCase()) ||
-      app.location.toLowerCase().includes(search.toLowerCase());
+      (app.role && app.role.toLowerCase().includes(search.toLowerCase())) ||
+      (app.location && app.location.toLowerCase().includes(search.toLowerCase()));
 
     if (!matchesSearch) return false;
 
@@ -123,19 +121,19 @@ export const ApplicationsTable: React.FC<ApplicationsTableProps> = ({
 
   return (
     <div className="space-y-3">
-      {/* Top Search Bar (Matching screenshot) */}
+      {/* Top Search Bar */}
       <div className="relative">
         <Search className="w-4 h-4 text-[#6c707e] absolute left-4 top-1/2 -translate-y-1/2" />
         <input
           type="text"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          placeholder="Search company or role..."
+          placeholder="Search company or application..."
           className="w-full pl-11 pr-4 py-2.5 bg-[#16171c] border border-[#202229] rounded-2xl text-xs text-white placeholder-[#555866] focus:outline-none focus:border-[#e5a83b] transition-all"
         />
       </div>
 
-      {/* Filter Pills Row (Matching screenshot) */}
+      {/* Filter Pills Row */}
       <div className="flex items-center gap-1.5 overflow-x-auto pb-1 text-xs select-none">
         {filterTabs.map((tab) => {
           const isActive = filter === tab.id;
@@ -155,7 +153,7 @@ export const ApplicationsTable: React.FC<ApplicationsTableProps> = ({
         })}
       </div>
 
-      {/* Applications Table (Matching Atheor / Patheo screenshot) */}
+      {/* Applications Table (Clean without Salary, Role, and Fit) */}
       <div className="bg-[#16171c] border border-[#202229] rounded-2xl overflow-hidden shadow-2xl">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
@@ -169,10 +167,7 @@ export const ApplicationsTable: React.FC<ApplicationsTableProps> = ({
                 </th>
                 <th className="py-3 px-4">Date ↓</th>
                 <th className="py-3 px-4">Company</th>
-                <th className="py-3 px-4">Role</th>
                 <th className="py-3 px-4">Status</th>
-                <th className="py-3 px-4">Fit</th>
-                <th className="py-3 px-4">Salary</th>
                 <th className="py-3 px-4">Source</th>
                 <th className="py-3 px-4 text-right">Actions</th>
               </tr>
@@ -180,7 +175,7 @@ export const ApplicationsTable: React.FC<ApplicationsTableProps> = ({
             <tbody className="divide-y divide-[#1e2027]">
               {filteredApps.length === 0 ? (
                 <tr>
-                  <td colSpan={9} className="py-12 text-center text-[#6c707e]">
+                  <td colSpan={6} className="py-12 text-center text-[#6c707e]">
                     No applications matching current filters.
                   </td>
                 </tr>
@@ -204,7 +199,7 @@ export const ApplicationsTable: React.FC<ApplicationsTableProps> = ({
                       {app.appliedDate || 'Nov 24'}
                     </td>
 
-                    {/* Company (with link indicator) */}
+                    {/* Company (with direct career link indicator) */}
                     <td className="py-3 px-4">
                       <div className="flex items-center gap-1.5 font-bold text-white group-hover:text-[#e5a83b] transition-colors">
                         <span>{app.company}</span>
@@ -216,15 +211,10 @@ export const ApplicationsTable: React.FC<ApplicationsTableProps> = ({
                             onClick={(e) => e.stopPropagation()}
                             className="text-[#6c707e] hover:text-[#e5a83b] p-0.5"
                           >
-                            <ExternalLink className="w-3 h-3" />
+                            <ExternalLink className="w-3.5 h-3.5" />
                           </a>
                         )}
                       </div>
-                    </td>
-
-                    {/* Role */}
-                    <td className="py-3 px-4 text-slate-300 font-medium">
-                      {app.role}
                     </td>
 
                     {/* Status Pill */}
@@ -246,18 +236,6 @@ export const ApplicationsTable: React.FC<ApplicationsTableProps> = ({
                       </select>
                     </td>
 
-                    {/* Fit Score */}
-                    <td className="py-3 px-4">
-                      <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-[#201d14] text-[#e5a83b] border border-[#3b321c]">
-                        {app.fitScore || 90}%
-                      </span>
-                    </td>
-
-                    {/* Salary */}
-                    <td className="py-3 px-4 text-[#8a8d98] whitespace-nowrap text-[11px]">
-                      {app.salary || '$145,000 - $170,000'}
-                    </td>
-
                     {/* Source */}
                     <td className="py-3 px-4">
                       <span className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-[#111216] text-[#8a8d98] border border-[#202229]">
@@ -275,7 +253,7 @@ export const ApplicationsTable: React.FC<ApplicationsTableProps> = ({
                         <button
                           onClick={() => onGenerateCoverLetter(app)}
                           title="Generate Cover Letter"
-                          className="flex items-center gap-1 px-2 py-1 rounded-lg bg-[#201d14] hover:bg-[#2e2717] text-[#e5a83b] border border-[#3b321c] text-[10px] font-bold transition-all mr-1"
+                          className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#201d14] hover:bg-[#2e2717] text-[#e5a83b] border border-[#3b321c] text-[10px] font-bold transition-all mr-1"
                         >
                           <Sparkles className="w-3 h-3 text-[#e5a83b]" />
                           <span>Letter</span>

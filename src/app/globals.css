@@ -14,7 +14,13 @@
 }
 
 html {
-  font-size: 130%;
+  font-size: 105%;
+}
+
+@media (min-width: 768px) {
+  html {
+    font-size: 130%;
+  }
 }
 
 body {
@@ -47,7 +53,13 @@ body {
 /* Print Styles for Cover Letter ATS PDF Export */
 @media print {
   html {
-  font-size: 130%;
+  font-size: 105%;
+}
+
+@media (min-width: 768px) {
+  html {
+    font-size: 130%;
+  }
 }
 
 body {

@@ -46,6 +46,7 @@ export default function Home() {
   const [inspectingApplication, setInspectingApplication] = useState<Application | null>(null);
   const [isProfileViewOpen, setIsProfileViewOpen] = useState(false);
   const [isProfileEditOpen, setIsProfileEditOpen] = useState(false);
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [selectedAppForLetter, setSelectedAppForLetter] = useState<Application | null>(null);
 
   useEffect(() => {
@@ -305,6 +306,8 @@ export default function Home() {
         onSignOut={handleSignOut}
         totalApplications={applications.length}
         userProfile={userProfile}
+        isOpenMobile={isMobileMenuOpen}
+        onCloseMobile={() => setIsMobileMenuOpen(false)}
       />
 
       {/* Main Content Area */}
@@ -312,6 +315,7 @@ export default function Home() {
         {/* Top Header */}
         <TopHeader
           title={getPageTitle()}
+          onOpenMobileMenu={() => setIsMobileMenuOpen(true)}
           onOpenAddModal={() => {
             setEditingApplication(null);
             setIsAddModalOpen(true);

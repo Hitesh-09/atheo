@@ -25,6 +25,8 @@ interface SidebarProps {
   onSignOut?: () => void;
   totalApplications: number;
   userProfile: UserProfile;
+  isOpenMobile?: boolean;
+  onCloseMobile?: () => void;
 }
 
 export const Sidebar: React.FC<SidebarProps> = ({
@@ -35,9 +37,29 @@ export const Sidebar: React.FC<SidebarProps> = ({
   onSignOut,
   totalApplications,
   userProfile,
+  isOpenMobile = false,
+  onCloseMobile,
 }) => {
+  const handleNavClick = (tab: 'tracker' | 'activity' | 'resumes' | 'cover-letter') => {
+    setActiveTab(tab);
+    onCloseMobile?.();
+  };
+
   return (
-    <aside className="no-print w-60 shrink-0 bg-[#0c0c0f] border-r border-zinc-800/80 flex flex-col justify-between sticky top-0 h-screen overflow-y-auto text-xs select-none">
+    <>
+      {/* Mobile Backdrop */}
+      {isOpenMobile && (
+        <div
+          onClick={onCloseMobile}
+          className="fixed inset-0 z-40 bg-black/70 backdrop-blur-xs md:hidden"
+        />
+      )}
+
+      <aside
+        className={`no-print w-64 md:w-60 shrink-0 bg-[#0c0c0f] border-r border-zinc-800/80 flex flex-col justify-between fixed md:sticky top-0 left-0 z-50 h-screen overflow-y-auto text-xs select-none transition-transform duration-200 ${
+          isOpenMobile ? 'translate-x-0' : '-translate-x-full md:translate-x-0'
+        }`}
+      >
       {/* Top Branding */}
       <div>
         <div className="h-16 px-5 flex items-center gap-2 border-b border-[#202229]">
@@ -80,7 +102,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
             {/* Weekly Activity */}
             <button
-              onClick={() => setActiveTab('activity')}
+              onClick={() => handleNavClick('activity')}
               className={`w-full flex items-center justify-between px-3 py-2 rounded-xl font-medium transition-all ${
                 activeTab === 'activity'
                   ? 'bg-[#1b1d24] text-white border border-[#262832]'
@@ -99,7 +121,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
             {/* Resume & CV Vault */}
             <button
-              onClick={() => setActiveTab('resumes')}
+              onClick={() => handleNavClick('resumes')}
               className={`w-full flex items-center justify-between px-3 py-2 rounded-xl font-medium transition-all ${
                 activeTab === 'resumes'
                   ? 'bg-[#1b1d24] text-white border border-[#262832]'
@@ -118,7 +140,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
             {/* Cover Letter Studio */}
             <button
-              onClick={() => setActiveTab('cover-letter')}
+              onClick={() => handleNavClick('cover-letter')}
               className={`w-full flex items-center justify-between px-3 py-2 rounded-xl font-medium transition-all ${
                 activeTab === 'cover-letter'
                   ? 'bg-[#1b1d24] text-white border border-[#262832]'
@@ -202,5 +224,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
         )}
       </div>
     </aside>
+    </>
   );
 };

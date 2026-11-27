@@ -33,6 +33,7 @@ import { ApplicationDetailsModal } from '@/components/ApplicationDetailsModal';
 export default function Home() {
   const [mounted, setMounted] = useState(false);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [userId, setUserId] = useState<string | null>(null);
   const [applications, setApplications] = useState<Application[]>(INITIAL_APPLICATIONS);
   const [coverLetters, setCoverLetters] = useState<CoverLetterData[]>([]);
   const [userProfile, setUserProfile] = useState<UserProfile>(DEFAULT_USER_PROFILE);
@@ -49,6 +50,74 @@ export default function Home() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [selectedAppForLetter, setSelectedAppForLetter] = useState<Application | null>(null);
 
+  const syncFromSupabase = async (uid: string) => {
+    if (!isSupabaseConfigured || !supabase) return;
+    try {
+      const { data, error } = await supabase
+        .from('user_workspace')
+        .select('*')
+        .eq('user_id', uid)
+        .maybeSingle();
+
+      if (error) {
+        console.warn('Supabase workspace fetch error:', error.message);
+        return;
+      }
+
+      if (data) {
+        if (Array.isArray(data.applications)) {
+          setApplications(data.applications);
+          saveStoredApplications(data.applications);
+        }
+        if (Array.isArray(data.resumes)) {
+          setResumes(data.resumes);
+          saveStoredResumes(data.resumes);
+        }
+        if (Array.isArray(data.cover_letters)) {
+          setCoverLetters(data.cover_letters);
+          saveStoredCoverLetters(data.cover_letters);
+        }
+        if (data.profile && Object.keys(data.profile).length > 0) {
+          setUserProfile(data.profile);
+          saveStoredUserProfile(data.profile);
+        }
+      } else {
+        // First time syncing: seed Supabase with current local data
+        await supabase.from('user_workspace').upsert({
+          user_id: uid,
+          applications: getStoredApplications(),
+          resumes: getStoredResumes(),
+          cover_letters: getStoredCoverLetters(),
+          profile: getStoredUserProfile(),
+          updated_at: new Date().toISOString(),
+        });
+      }
+    } catch (err) {
+      console.warn('Supabase sync failed:', err);
+    }
+  };
+
+  const pushToSupabase = async (
+    uid: string | null,
+    patch: Partial<{
+      applications: Application[];
+      resumes: ResumeItem[];
+      cover_letters: CoverLetterData[];
+      profile: UserProfile;
+    }>
+  ) => {
+    if (!uid || !isSupabaseConfigured || !supabase) return;
+    try {
+      await supabase.from('user_workspace').upsert({
+        user_id: uid,
+        ...patch,
+        updated_at: new Date().toISOString(),
+      });
+    } catch (err) {
+      console.warn('Supabase push failed:', err);
+    }
+  };
+
   useEffect(() => {
     setApplications(getStoredApplications());
     setCoverLetters(getStoredCoverLetters());
@@ -61,6 +130,8 @@ export default function Home() {
       supabase.auth.getSession().then(({ data }) => {
         if (data.session?.user) {
           setIsAuthenticated(true);
+          setUserId(data.session.user.id);
+          syncFromSupabase(data.session.user.id);
         }
       });
     }
@@ -77,6 +148,14 @@ export default function Home() {
       });
     }
     setIsAuthenticated(true);
+    if (isSupabaseConfigured && supabase) {
+      supabase.auth.getSession().then(({ data }) => {
+        if (data.session?.user) {
+          setUserId(data.session.user.id);
+          syncFromSupabase(data.session.user.id);
+        }
+      });
+    }
   };
 
   const handleSignOut = async () => {
@@ -84,27 +163,32 @@ export default function Home() {
     if (isSupabaseConfigured && supabase) {
       await supabase.auth.signOut();
     }
+    setUserId(null);
     setIsAuthenticated(false);
   };
 
   const updateApplications = (newApps: Application[]) => {
     setApplications(newApps);
     saveStoredApplications(newApps);
+    pushToSupabase(userId, { applications: newApps });
   };
 
   const updateCoverLetters = (newLetters: CoverLetterData[]) => {
     setCoverLetters(newLetters);
     saveStoredCoverLetters(newLetters);
+    pushToSupabase(userId, { cover_letters: newLetters });
   };
 
   const updateUserProfile = (newProfile: UserProfile) => {
     setUserProfile(newProfile);
     saveStoredUserProfile(newProfile);
+    pushToSupabase(userId, { profile: newProfile });
   };
 
   const updateResumes = (newResumes: ResumeItem[]) => {
     setResumes(newResumes);
     saveStoredResumes(newResumes);
+    pushToSupabase(userId, { resumes: newResumes });
   };
 
   const handleUpdateStatus = (id: string, newStatus: ApplicationStatus) => {
@@ -150,10 +234,10 @@ export default function Home() {
       const updated = applications.map((app) =>
         app.id === editingApplication.id
           ? {
-              ...app,
-              ...data,
-              updatedAt: new Date().toISOString(),
-            }
+            ...app,
+            ...data,
+            updatedAt: new Date().toISOString(),
+          }
           : app
       );
       updateApplications(updated);

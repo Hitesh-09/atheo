@@ -23,6 +23,9 @@ export const AddApplicationModal: React.FC<AddApplicationModalProps> = ({
   const [jobUrl, setJobUrl] = useState('');
   const [status, setStatus] = useState<ApplicationStatus>('applied');
   const [jobType, setJobType] = useState<JobType>('Full-time');
+  const [appliedDate, setAppliedDate] = useState<string>(
+    new Date().toISOString().split('T')[0]
+  );
   const [jobDescription, setJobDescription] = useState('');
 
   useEffect(() => {
@@ -31,12 +34,16 @@ export const AddApplicationModal: React.FC<AddApplicationModalProps> = ({
       setJobUrl(initialData.jobUrl || '');
       setStatus(initialData.status || 'applied');
       setJobType(initialData.jobType || 'Full-time');
+      setAppliedDate(
+        initialData.appliedDate || new Date().toISOString().split('T')[0]
+      );
       setJobDescription(initialData.jobDescription || '');
     } else {
       setCompany('');
       setJobUrl('');
       setStatus('applied');
       setJobType('Full-time');
+      setAppliedDate(new Date().toISOString().split('T')[0]);
       setJobDescription('');
     }
   }, [initialData, isOpen]);
@@ -52,7 +59,7 @@ export const AddApplicationModal: React.FC<AddApplicationModalProps> = ({
     workMode: 'Remote',
     location: 'Remote',
     jobDescription: jobDescription.trim() || undefined,
-    appliedDate: initialData?.appliedDate || new Date().toISOString().split('T')[0],
+    appliedDate: appliedDate || new Date().toISOString().split('T')[0],
   });
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -127,8 +134,8 @@ export const AddApplicationModal: React.FC<AddApplicationModalProps> = ({
             />
           </div>
 
-          {/* Status & Type */}
-          <div className="grid grid-cols-2 gap-3.5">
+          {/* Status, Type & Date Applied */}
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
             <div>
               <label className="block text-[10px] font-bold uppercase tracking-wider text-[#6c707e] mb-1">
                 Status
@@ -159,6 +166,18 @@ export const AddApplicationModal: React.FC<AddApplicationModalProps> = ({
                 <option value="Internship">Internship</option>
                 <option value="Contract">Contract</option>
               </select>
+            </div>
+
+            <div>
+              <label className="block text-[10px] font-bold uppercase tracking-wider text-[#6c707e] mb-1">
+                Date Applied
+              </label>
+              <input
+                type="date"
+                value={appliedDate}
+                onChange={(e) => setAppliedDate(e.target.value)}
+                className="w-full px-3 py-2.5 bg-[#111216] border border-[#202229] rounded-xl text-white focus:outline-none focus:border-zinc-500"
+              />
             </div>
           </div>
 

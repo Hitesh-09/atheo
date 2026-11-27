@@ -14,9 +14,9 @@ import {
 } from '@/lib/storage';
 import { Sidebar } from '@/components/Sidebar';
 import { TopHeader } from '@/components/TopHeader';
-import { PipelineCard } from '@/components/PipelineCard';
-import { VelocityCard } from '@/components/VelocityCard';
+import { PeriodTracker } from '@/components/PeriodTracker';
 import { ApplicationsTable } from '@/components/ApplicationsTable';
+import { ActivityPage } from '@/components/ActivityPage';
 import { JobVault } from '@/components/JobVault';
 import { CoverLetterStudio } from '@/components/CoverLetterStudio';
 import { AddApplicationModal } from '@/components/AddApplicationModal';
@@ -29,7 +29,7 @@ export default function Home() {
   const [coverLetters, setCoverLetters] = useState<CoverLetterData[]>([]);
   const [userProfile, setUserProfile] = useState<UserProfile>(DEFAULT_USER_PROFILE);
 
-  const [activeTab, setActiveTab] = useState<'tracker' | 'cover-letter' | 'vault' | 'analytics'>('tracker');
+  const [activeTab, setActiveTab] = useState<'tracker' | 'activity' | 'cover-letter' | 'vault'>('tracker');
 
   // Modals
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
@@ -165,7 +165,7 @@ export default function Home() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `Atheo_Career_Backup_${new Date().toISOString().split('T')[0]}.json`;
+    a.download = `Atheo_Backup_${new Date().toISOString().split('T')[0]}.json`;
     a.click();
     URL.revokeObjectURL(url);
   };
@@ -207,6 +207,8 @@ export default function Home() {
     switch (activeTab) {
       case 'tracker':
         return 'Job Tracker';
+      case 'activity':
+        return 'Weekly Activity & Trends';
       case 'cover-letter':
         return 'Cover Letter Studio';
       case 'vault':
@@ -218,7 +220,7 @@ export default function Home() {
 
   return (
     <div className="min-h-screen bg-[#0c0d11] text-[#ededed] flex">
-      {/* Left Sidebar (Matching Screenshot) */}
+      {/* Left Sidebar */}
       <Sidebar
         activeTab={activeTab}
         setActiveTab={setActiveTab}
@@ -240,17 +242,15 @@ export default function Home() {
           onImportData={handleImportData}
         />
 
-        {/* Dashboard Sections */}
+        {/* Dynamic Pages */}
         <main className="flex-1 p-6 space-y-6 max-w-7xl w-full mx-auto">
+          {/* TAB 1: Main Job Tracker Dashboard */}
           {activeTab === 'tracker' && (
             <>
-              {/* SECTION 1: Top 2 Cards Side-by-Side (Matching screenshot) */}
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-                <PipelineCard applications={applications} />
-                <VelocityCard applications={applications} />
-              </div>
+              {/* Tracker: How many applications made Today / Whole Week / Whole Month */}
+              <PeriodTracker applications={applications} />
 
-              {/* SECTION 2: Applications Table (Matching screenshot) */}
+              {/* Applications Table */}
               <ApplicationsTable
                 applications={applications}
                 onUpdateStatus={handleUpdateStatus}
@@ -265,7 +265,15 @@ export default function Home() {
             </>
           )}
 
-          {/* Cover Letter Studio Tab */}
+          {/* TAB 2: Weekly Activity & Trends (Moved from Dashboard to Sidebar Page) */}
+          {activeTab === 'activity' && (
+            <ActivityPage
+              applications={applications}
+              onViewDetails={(app) => setInspectingApplication(app)}
+            />
+          )}
+
+          {/* TAB 3: Cover Letter Studio Tab */}
           {activeTab === 'cover-letter' && (
             <CoverLetterStudio
               applications={applications}
@@ -276,7 +284,7 @@ export default function Home() {
             />
           )}
 
-          {/* Job Link Vault Tab */}
+          {/* TAB 4: Job Link Vault Tab */}
           {activeTab === 'vault' && (
             <JobVault
               applications={applications}

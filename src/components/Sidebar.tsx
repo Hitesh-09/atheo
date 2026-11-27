@@ -12,14 +12,13 @@ import {
   Globe,
   Lock,
   Mail,
-  ChevronRight,
-  Menu,
+  Calendar,
 } from 'lucide-react';
 import { UserProfile } from '@/types';
 
 interface SidebarProps {
-  activeTab: 'tracker' | 'cover-letter' | 'vault' | 'analytics';
-  setActiveTab: (tab: 'tracker' | 'cover-letter' | 'vault' | 'analytics') => void;
+  activeTab: 'tracker' | 'activity' | 'cover-letter' | 'vault';
+  setActiveTab: (tab: 'tracker' | 'activity' | 'cover-letter' | 'vault') => void;
   onOpenProfileModal: () => void;
   totalApplications: number;
   userProfile: UserProfile;
@@ -74,6 +73,25 @@ export const Sidebar: React.FC<SidebarProps> = ({
               </span>
             </button>
 
+            {/* Weekly Activity (Moved to Sidebar per user request) */}
+            <button
+              onClick={() => setActiveTab('activity')}
+              className={`w-full flex items-center justify-between px-3 py-2 rounded-xl font-medium transition-all ${
+                activeTab === 'activity'
+                  ? 'bg-[#1b1d24] text-white border border-[#262832]'
+                  : 'text-[#8a8d98] hover:text-white hover:bg-[#16171d]'
+              }`}
+            >
+              <div className="flex items-center gap-2.5">
+                <Calendar
+                  className={`w-4 h-4 ${
+                    activeTab === 'activity' ? 'text-[#e5a83b]' : 'text-[#8a8d98]'
+                  }`}
+                />
+                <span>Weekly Activity</span>
+              </div>
+            </button>
+
             <button
               onClick={() => setActiveTab('cover-letter')}
               className={`w-full flex items-center justify-between px-3 py-2 rounded-xl font-medium transition-all ${
@@ -114,23 +132,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           </nav>
         </div>
 
-        {/* Navigation Section 2: INSIGHTS */}
-        <div className="px-3 py-2">
-          <div className="px-3 pb-2 text-[10px] font-bold uppercase tracking-wider text-[#6c707e]">
-            Insights
-          </div>
-          <nav className="space-y-1">
-            <button
-              onClick={() => setActiveTab('tracker')}
-              className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-[#8a8d98] hover:text-white hover:bg-[#16171d] transition-all"
-            >
-              <BarChart2 className="w-4 h-4 text-[#8a8d98]" />
-              <span>Analytics</span>
-            </button>
-          </nav>
-        </div>
-
-        {/* Navigation Section 3: GENERAL */}
+        {/* Navigation Section 2: GENERAL */}
         <div className="px-3 py-2">
           <div className="px-3 pb-2 text-[10px] font-bold uppercase tracking-wider text-[#6c707e]">
             General
@@ -155,7 +157,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         </div>
       </div>
 
-      {/* Bottom User Card (Matching screenshot) */}
+      {/* Bottom User Card */}
       <div className="p-3 border-t border-[#202229] space-y-3">
         <div
           onClick={onOpenProfileModal}
@@ -180,7 +182,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           </div>
         </div>
 
-        {/* Quick Copy Link Icons Row */}
+        {/* Quick Copy Link Icons */}
         <div>
           <div className="text-[9px] uppercase font-bold text-[#555866] px-2 mb-1">
             Quick Copy

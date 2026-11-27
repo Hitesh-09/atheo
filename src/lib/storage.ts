@@ -6,33 +6,11 @@ export interface ResumeItem {
   targetRole: string;
   filename: string;
   lastUpdated: string;
+  fileDataUrl?: string;
   isDefault?: boolean;
 }
 
-export const DEFAULT_RESUMES: ResumeItem[] = [
-  {
-    id: 'res-1',
-    name: 'Full Stack Engineer Resume',
-    targetRole: 'Full Stack / Next.js / TypeScript',
-    filename: 'Hitesh_Kumar_FullStack_Resume.pdf',
-    lastUpdated: 'Nov 20, 2026',
-    isDefault: true,
-  },
-  {
-    id: 'res-2',
-    name: 'Backend & Cloud Systems Resume',
-    targetRole: 'Backend / Python / Node / Microservices',
-    filename: 'Hitesh_Kumar_Backend_Resume.pdf',
-    lastUpdated: 'Nov 15, 2026',
-  },
-  {
-    id: 'res-3',
-    name: 'General Software Engineering CV',
-    targetRole: 'Software Engineer / SDE / Off-Campus',
-    filename: 'Hitesh_Kumar_Software_Engineer_CV.pdf',
-    lastUpdated: 'Nov 10, 2026',
-  },
-];
+export const DEFAULT_RESUMES: ResumeItem[] = [];
 
 export const DEFAULT_USER_PROFILE: UserProfile = {
   fullName: 'Hitesh Kumar',
@@ -206,7 +184,7 @@ const STORAGE_KEYS = {
   APPLICATIONS: 'atheo_applications_v1',
   COVER_LETTERS: 'atheo_cover_letters_v1',
   USER_PROFILE: 'atheo_user_profile_v1',
-  RESUMES: 'atheo_resumes_v1',
+  RESUMES: 'atheo_resumes_v2',
 };
 
 export const getStoredApplications = (): Application[] => {

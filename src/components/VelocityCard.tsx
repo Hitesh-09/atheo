@@ -48,7 +48,7 @@ export const VelocityCard: React.FC<VelocityCardProps> = ({ applications }) => {
               onClick={() => setMode('week')}
               className={`px-3 py-1 rounded-lg text-[10px] font-bold transition-all ${
                 mode === 'week'
-                  ? 'bg-[#e5a83b] text-[#111216]'
+                  ? 'bg-zinc-100 text-zinc-950'
                   : 'text-[#8a8d98] hover:text-white'
               }`}
             >
@@ -58,7 +58,7 @@ export const VelocityCard: React.FC<VelocityCardProps> = ({ applications }) => {
               onClick={() => setMode('month')}
               className={`px-3 py-1 rounded-lg text-[10px] font-bold transition-all ${
                 mode === 'month'
-                  ? 'bg-[#e5a83b] text-[#111216]'
+                  ? 'bg-zinc-100 text-zinc-950'
                   : 'text-[#8a8d98] hover:text-white'
               }`}
             >
@@ -85,7 +85,7 @@ export const VelocityCard: React.FC<VelocityCardProps> = ({ applications }) => {
           {counts.map((item, idx) => (
             <div key={idx} className="flex-1 flex flex-col items-center gap-1.5 h-full justify-end">
               {item.count > 0 && (
-                <span className="text-[10px] font-bold text-[#e5a83b]">
+                <span className="text-[10px] font-bold text-zinc-100">
                   {item.count}
                 </span>
               )}
@@ -95,7 +95,7 @@ export const VelocityCard: React.FC<VelocityCardProps> = ({ applications }) => {
                 }}
                 className={`w-full max-w-[40px] rounded-t-sm transition-all ${
                   item.count > 0
-                    ? 'bg-[#3a2f1c] hover:bg-[#e5a83b] border-t border-[#e5a83b]'
+                    ? 'bg-[#3a2f1c] hover:bg-zinc-400 border-t border-zinc-400'
                     : 'bg-[#1b1c22]'
                 }`}
               />
@@ -108,7 +108,7 @@ export const VelocityCard: React.FC<VelocityCardProps> = ({ applications }) => {
       {/* Footer comparison */}
       <div className="flex items-center justify-between text-[10px] text-[#6c707e] pt-3">
         <span>Target: 5 per week</span>
-        <span className="text-[#e5a83b] font-medium">{thisWeekTotal} logged</span>
+        <span className="text-zinc-100 font-medium">{thisWeekTotal} logged</span>
       </div>
     </div>
   );

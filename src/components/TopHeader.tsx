@@ -21,26 +21,26 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
   const fileInputRef = React.useRef<HTMLInputElement>(null);
 
   return (
-    <header className="no-print h-16 border-b border-[#202229] bg-[#0c0d11] px-6 flex items-center justify-between sticky top-0 z-30">
+    <header className="no-print h-14 border-b border-zinc-800/80 bg-[#09090b]/95 backdrop-blur-sm px-6 flex items-center justify-between sticky top-0 z-30">
       {/* Title & Mobile Toggle */}
       <div className="flex items-center gap-3">
         <button
           onClick={onOpenMobileMenu}
-          className="md:hidden p-1.5 rounded-lg text-[#8a8d98] hover:text-white hover:bg-[#16171c]"
+          className="md:hidden p-1.5 rounded-lg text-zinc-400 hover:text-zinc-100 hover:bg-zinc-900"
         >
           <Menu className="w-5 h-5" />
         </button>
-        <h1 className="text-base font-bold text-white tracking-tight">
+        <h1 className="text-sm font-semibold text-zinc-100 tracking-tight">
           {title}
         </h1>
       </div>
 
       {/* Top Right Action Buttons */}
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-2.5">
         {/* Import JSON button */}
         <button
           onClick={() => fileInputRef.current?.click()}
-          className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-[#262832] bg-[#14151b] hover:bg-[#1a1c24] text-[#a0a3b1] hover:text-white text-xs font-medium transition-all"
+          className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-zinc-800 bg-zinc-900/60 hover:bg-zinc-800 text-zinc-300 hover:text-white text-xs font-medium transition-colors"
         >
           <Upload className="w-3.5 h-3.5" />
           <span>Import</span>
@@ -57,18 +57,18 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
         <button
           onClick={onExportData}
           title="Backup JSON"
-          className="p-2 rounded-xl border border-[#262832] bg-[#14151b] hover:bg-[#1a1c24] text-[#8a8d98] hover:text-white transition-all hidden sm:flex"
+          className="p-1.5 rounded-lg border border-zinc-800 bg-zinc-900/60 hover:bg-zinc-800 text-zinc-400 hover:text-white transition-colors hidden sm:flex"
         >
           <Download className="w-3.5 h-3.5" />
         </button>
 
-        {/* Primary Golden Yellow Action Button */}
+        {/* Primary Action Button */}
         <button
           onClick={onOpenAddModal}
-          className="flex items-center gap-1.5 px-4 py-1.5 rounded-xl bg-[#e5a83b] hover:bg-[#d69a30] text-[#111216] font-bold text-xs shadow-md shadow-[#e5a83b]/10 active:scale-95 transition-all"
+          className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-zinc-100 hover:bg-white text-zinc-950 font-semibold text-xs transition-colors"
         >
-          <Plus className="w-4 h-4 stroke-[2.5]" />
-          <span>+ Log Application</span>
+          <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
+          <span>Log Application</span>
         </button>
       </div>
     </header>

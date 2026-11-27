@@ -17,12 +17,13 @@ import {
   DEFAULT_RESUMES,
 } from '@/lib/storage';
 import { Sidebar } from '@/components/Sidebar';
+import { LandingPage } from '@/components/LandingPage';
+import { supabase, isSupabaseConfigured } from '@/lib/supabase';
 import { TopHeader } from '@/components/TopHeader';
 import { PeriodTracker } from '@/components/PeriodTracker';
 import { ApplicationsTable } from '@/components/ApplicationsTable';
 import { ActivityPage } from '@/components/ActivityPage';
 import { ResumeVaultPage } from '@/components/ResumeVaultPage';
-import { JobVault } from '@/components/JobVault';
 import { CoverLetterStudio } from '@/components/CoverLetterStudio';
 import { AddApplicationModal } from '@/components/AddApplicationModal';
 import { ProfileViewModal } from '@/components/ProfileViewModal';
@@ -31,12 +32,13 @@ import { ApplicationDetailsModal } from '@/components/ApplicationDetailsModal';
 
 export default function Home() {
   const [mounted, setMounted] = useState(false);
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [applications, setApplications] = useState<Application[]>(INITIAL_APPLICATIONS);
   const [coverLetters, setCoverLetters] = useState<CoverLetterData[]>([]);
   const [userProfile, setUserProfile] = useState<UserProfile>(DEFAULT_USER_PROFILE);
   const [resumes, setResumes] = useState<ResumeItem[]>(DEFAULT_RESUMES);
 
-  const [activeTab, setActiveTab] = useState<'tracker' | 'activity' | 'resumes' | 'cover-letter' | 'vault'>('tracker');
+  const [activeTab, setActiveTab] = useState<'tracker' | 'activity' | 'resumes' | 'cover-letter'>('tracker');
 
   // Modals
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
@@ -51,8 +53,38 @@ export default function Home() {
     setCoverLetters(getStoredCoverLetters());
     setUserProfile(getStoredUserProfile());
     setResumes(getStoredResumes());
+    if (localStorage.getItem('atheo_auth_v1') === 'true') {
+      setIsAuthenticated(true);
+    }
+    if (isSupabaseConfigured && supabase) {
+      supabase.auth.getSession().then(({ data }) => {
+        if (data.session?.user) {
+          setIsAuthenticated(true);
+        }
+      });
+    }
     setMounted(true);
   }, []);
+
+  const handleAuthenticated = (email: string, name?: string) => {
+    localStorage.setItem('atheo_auth_v1', 'true');
+    if (name || email !== 'guest@atheo.app') {
+      updateUserProfile({
+        ...userProfile,
+        ...(name ? { fullName: name } : {}),
+        ...(email !== 'guest@atheo.app' ? { email } : {}),
+      });
+    }
+    setIsAuthenticated(true);
+  };
+
+  const handleSignOut = async () => {
+    localStorage.removeItem('atheo_auth_v1');
+    if (isSupabaseConfigured && supabase) {
+      await supabase.auth.signOut();
+    }
+    setIsAuthenticated(false);
+  };
 
   const updateApplications = (newApps: Application[]) => {
     setApplications(newApps);
@@ -103,6 +135,11 @@ export default function Home() {
   // Add new resume version
   const handleAddResumeVersion = (newResume: ResumeItem) => {
     updateResumes([...resumes, newResume]);
+  };
+
+  // Delete resume version
+  const handleDeleteResumeVersion = (id: string) => {
+    updateResumes(resumes.filter((r) => r.id !== id));
   };
 
   const handleSaveApplication = (
@@ -232,10 +269,14 @@ export default function Home() {
 
   if (!mounted) {
     return (
-      <div className="min-h-screen bg-[#0c0d11] flex items-center justify-center text-[#8a8d98] text-sm">
+      <div className="min-h-screen bg-[#09090b] flex items-center justify-center text-zinc-400 text-sm">
         Loading Atheo...
       </div>
     );
+  }
+
+  if (!isAuthenticated) {
+    return <LandingPage onAuthenticated={handleAuthenticated} />;
   }
 
   const getPageTitle = () => {
@@ -248,21 +289,20 @@ export default function Home() {
         return 'Resume & CV Vault';
       case 'cover-letter':
         return 'Cover Letter Studio';
-      case 'vault':
-        return 'Job Link Vault';
       default:
         return 'Job Tracker';
     }
   };
 
   return (
-    <div className="min-h-screen bg-[#0c0d11] text-[#ededed] flex">
+    <div className="min-h-screen bg-[#09090b] text-zinc-100 flex">
       {/* Left Sidebar */}
       <Sidebar
         activeTab={activeTab}
         setActiveTab={setActiveTab}
         onOpenProfileViewModal={() => setIsProfileViewOpen(true)}
         onOpenProfileEditModal={() => setIsProfileEditOpen(true)}
+        onSignOut={handleSignOut}
         totalApplications={applications.length}
         userProfile={userProfile}
       />
@@ -281,7 +321,7 @@ export default function Home() {
         />
 
         {/* Dynamic Pages */}
-        <main className="flex-1 p-6 space-y-6 max-w-7xl w-full mx-auto">
+        <main className="flex-1 p-5 space-y-4 max-w-7xl w-full mx-auto">
           {/* TAB 1: Main Job Tracker Dashboard */}
           {activeTab === 'tracker' && (
             <>
@@ -319,6 +359,7 @@ export default function Home() {
               userProfile={userProfile}
               onUpdateAppResume={handleUpdateAppResume}
               onAddResumeVersion={handleAddResumeVersion}
+              onDeleteResumeVersion={handleDeleteResumeVersion}
             />
           )}
 
@@ -330,18 +371,6 @@ export default function Home() {
               userProfile={userProfile}
               onSaveCoverLetter={handleSaveCoverLetter}
               onLinkLetterToApplication={handleLinkLetterToApp}
-            />
-          )}
-
-          {/* TAB 5: Job Link Vault Tab */}
-          {activeTab === 'vault' && (
-            <JobVault
-              applications={applications}
-              onOpenAddModal={() => {
-                setEditingApplication(null);
-                setIsAddModalOpen(true);
-              }}
-              onGenerateCoverLetter={handleOpenStudioForApp}
             />
           )}
         </main>

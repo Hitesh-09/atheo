@@ -18,10 +18,11 @@ import {
 import { UserProfile } from '@/types';
 
 interface SidebarProps {
-  activeTab: 'tracker' | 'activity' | 'resumes' | 'cover-letter' | 'vault';
-  setActiveTab: (tab: 'tracker' | 'activity' | 'resumes' | 'cover-letter' | 'vault') => void;
+  activeTab: 'tracker' | 'activity' | 'resumes' | 'cover-letter';
+  setActiveTab: (tab: 'tracker' | 'activity' | 'resumes' | 'cover-letter') => void;
   onOpenProfileViewModal: () => void;
   onOpenProfileEditModal: () => void;
+  onSignOut?: () => void;
   totalApplications: number;
   userProfile: UserProfile;
 }
@@ -31,11 +32,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
   setActiveTab,
   onOpenProfileViewModal,
   onOpenProfileEditModal,
+  onSignOut,
   totalApplications,
   userProfile,
 }) => {
   return (
-    <aside className="no-print w-60 shrink-0 bg-[#111216] border-r border-[#202229] flex flex-col justify-between min-h-screen text-xs select-none">
+    <aside className="no-print w-60 shrink-0 bg-[#0c0c0f] border-r border-zinc-800/80 flex flex-col justify-between sticky top-0 h-screen overflow-y-auto text-xs select-none">
       {/* Top Branding */}
       <div>
         <div className="h-16 px-5 flex items-center gap-2 border-b border-[#202229]">
@@ -43,7 +45,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             <span className="font-extrabold text-xl tracking-tight text-white font-sans">
               atheo
             </span>
-            <span className="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-[#e5a83b]/20 text-[#e5a83b] border border-[#e5a83b]/30">
+            <span className="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-300 border border-zinc-700">
               BETA
             </span>
           </div>
@@ -66,12 +68,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
               <div className="flex items-center gap-2.5">
                 <LayoutGrid
                   className={`w-4 h-4 ${
-                    activeTab === 'tracker' ? 'text-[#e5a83b]' : 'text-[#8a8d98]'
+                    activeTab === 'tracker' ? 'text-zinc-100' : 'text-[#8a8d98]'
                   }`}
                 />
                 <span>Job Tracker</span>
               </div>
-              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#e5a83b] text-[#111216]">
+              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-zinc-100 text-zinc-950">
                 {totalApplications}
               </span>
             </button>
@@ -88,7 +90,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               <div className="flex items-center gap-2.5">
                 <Calendar
                   className={`w-4 h-4 ${
-                    activeTab === 'activity' ? 'text-[#e5a83b]' : 'text-[#8a8d98]'
+                    activeTab === 'activity' ? 'text-zinc-100' : 'text-[#8a8d98]'
                   }`}
                 />
                 <span>Weekly Activity</span>
@@ -107,7 +109,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               <div className="flex items-center gap-2.5">
                 <FileText
                   className={`w-4 h-4 ${
-                    activeTab === 'resumes' ? 'text-[#e5a83b]' : 'text-[#8a8d98]'
+                    activeTab === 'resumes' ? 'text-zinc-100' : 'text-[#8a8d98]'
                   }`}
                 />
                 <span>Resume & CV</span>
@@ -127,7 +129,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 <Sparkles
                   className={`w-4 h-4 ${
                     activeTab === 'cover-letter'
-                      ? 'text-[#e5a83b]'
+                      ? 'text-zinc-100'
                       : 'text-[#8a8d98]'
                   }`}
                 />
@@ -135,24 +137,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
               </div>
             </button>
 
-            {/* Job Link Vault */}
-            <button
-              onClick={() => setActiveTab('vault')}
-              className={`w-full flex items-center justify-between px-3 py-2 rounded-xl font-medium transition-all ${
-                activeTab === 'vault'
-                  ? 'bg-[#1b1d24] text-white border border-[#262832]'
-                  : 'text-[#8a8d98] hover:text-white hover:bg-[#16171d]'
-              }`}
-            >
-              <div className="flex items-center gap-2.5">
-                <Bookmark
-                  className={`w-4 h-4 ${
-                    activeTab === 'vault' ? 'text-[#e5a83b]' : 'text-[#8a8d98]'
-                  }`}
-                />
-                <span>Job Link Vault</span>
-              </div>
-            </button>
           </nav>
         </div>
 
@@ -189,7 +173,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           title="Click to edit your profile details"
           className="flex items-center gap-2.5 p-2 rounded-xl hover:bg-[#17181f] cursor-pointer transition-colors group"
         >
-          <div className="w-8 h-8 rounded-full bg-[#1e2029] border border-[#2a2d38] group-hover:border-[#e5a83b] flex items-center justify-center font-bold text-xs text-[#e5a83b]">
+          <div className="w-8 h-8 rounded-full bg-[#1e2029] border border-[#2a2d38] group-hover:border-zinc-500 flex items-center justify-center font-bold text-xs text-zinc-100">
             {userProfile.fullName
               ? userProfile.fullName
                   .split(' ')
@@ -199,7 +183,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               : 'HK'}
           </div>
           <div className="flex-1 truncate">
-            <div className="font-semibold text-white text-xs truncate group-hover:text-[#e5a83b] transition-colors">
+            <div className="font-semibold text-white text-xs truncate group-hover:text-zinc-100 transition-colors">
               {userProfile.fullName || 'Hitesh Kumar'}
             </div>
             <div className="text-[10px] text-[#6c707e] truncate">
@@ -208,57 +192,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
           </div>
         </div>
 
-        {/* Quick Copy Link Icons Row */}
-        <div>
-          <div className="text-[9px] uppercase font-bold text-[#555866] px-2 mb-1">
-            Quick Copy
-          </div>
-          <div className="flex items-center justify-between px-1">
-            <button
-              onClick={() => {
-                navigator.clipboard.writeText(userProfile.github);
-                alert('GitHub URL copied!');
-              }}
-              title="Copy GitHub URL"
-              className="p-1.5 rounded-lg text-[#8a8d98] hover:text-[#e5a83b] hover:bg-[#1a1b22] transition-colors"
-            >
-              <Code2 className="w-3.5 h-3.5" />
-            </button>
-
-            <button
-              onClick={() => {
-                navigator.clipboard.writeText(userProfile.linkedin);
-                alert('LinkedIn copied!');
-              }}
-              title="Copy LinkedIn"
-              className="p-1.5 rounded-lg text-[#8a8d98] hover:text-[#e5a83b] hover:bg-[#1a1b22] transition-colors"
-            >
-              <Link2 className="w-3.5 h-3.5" />
-            </button>
-
-            <button
-              onClick={() => {
-                navigator.clipboard.writeText(userProfile.website);
-                alert('Portfolio copied!');
-              }}
-              title="Copy Portfolio"
-              className="p-1.5 rounded-lg text-[#8a8d98] hover:text-[#e5a83b] hover:bg-[#1a1b22] transition-colors"
-            >
-              <Globe className="w-3.5 h-3.5" />
-            </button>
-
-            <button
-              onClick={() => {
-                navigator.clipboard.writeText(userProfile.email);
-                alert('Email copied!');
-              }}
-              title="Copy Email"
-              className="p-1.5 rounded-lg text-[#8a8d98] hover:text-[#e5a83b] hover:bg-[#1a1b22] transition-colors"
-            >
-              <Mail className="w-3.5 h-3.5" />
-            </button>
-          </div>
-        </div>
+        {onSignOut && (
+          <button
+            onClick={onSignOut}
+            className="w-full py-1.5 px-3 rounded-lg text-[11px] font-medium text-zinc-400 hover:text-zinc-100 hover:bg-zinc-900 border border-zinc-800/80 transition-colors"
+          >
+            Sign Out
+          </button>
+        )}
       </div>
     </aside>
   );

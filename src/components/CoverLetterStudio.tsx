@@ -225,7 +225,7 @@ ${letterData.fullName}`;
       <div className="no-print bg-[#16171c] border border-[#202229] rounded-2xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
         <div>
           <h2 className="text-sm font-bold text-white flex items-center gap-2">
-            <Sparkles className="w-4 h-4 text-[#e5a83b]" />
+            <Sparkles className="w-4 h-4 text-zinc-100" />
             <span>AI Cover Letter Generator</span>
           </h2>
           <p className="text-[11px] text-[#8a8d98] mt-0.5">
@@ -270,7 +270,7 @@ ${letterData.fullName}`;
           <button
             onClick={handleDownloadPDF}
             disabled={isDownloading}
-            className="flex items-center gap-1.5 px-4 py-1.5 rounded-xl bg-[#e5a83b] hover:bg-[#d69a30] text-[#111216] font-bold text-xs shadow-md shadow-[#e5a83b]/10 active:scale-95 transition-all"
+            className="flex items-center gap-1.5 px-4 py-1.5 rounded-xl bg-zinc-100 hover:bg-white text-zinc-950 font-bold text-xs shadow-md shadow-none active:scale-95 transition-all"
           >
             <Download className="w-3.5 h-3.5 stroke-[2.5]" />
             <span>{isDownloading ? 'Exporting...' : 'Download PDF'}</span>
@@ -291,7 +291,7 @@ ${letterData.fullName}`;
               <select
                 value={selectedAppId}
                 onChange={(e) => handleSelectApplication(e.target.value)}
-                className="w-full px-3 py-2 bg-[#111216] border border-[#202229] rounded-xl text-white focus:outline-none focus:border-[#e5a83b]"
+                className="w-full px-3 py-2 bg-[#111216] border border-[#202229] rounded-xl text-white focus:outline-none focus:border-zinc-500"
               >
                 <option value="">-- Choose or type company below --</option>
                 {applications.map((app) => (
@@ -315,7 +315,7 @@ ${letterData.fullName}`;
                     setCompany(e.target.value);
                     setLetterData((prev) => ({ ...prev, company: e.target.value }));
                   }}
-                  className="w-full px-3 py-2 bg-[#111216] border border-[#202229] rounded-xl text-white focus:outline-none focus:border-[#e5a83b]"
+                  className="w-full px-3 py-2 bg-[#111216] border border-[#202229] rounded-xl text-white focus:outline-none focus:border-zinc-500"
                 />
               </div>
 
@@ -330,7 +330,7 @@ ${letterData.fullName}`;
                     setRole(e.target.value);
                     setLetterData((prev) => ({ ...prev, role: e.target.value }));
                   }}
-                  className="w-full px-3 py-2 bg-[#111216] border border-[#202229] rounded-xl text-white focus:outline-none focus:border-[#e5a83b]"
+                  className="w-full px-3 py-2 bg-[#111216] border border-[#202229] rounded-xl text-white focus:outline-none focus:border-zinc-500"
                 />
               </div>
             </div>
@@ -352,7 +352,7 @@ ${letterData.fullName}`;
                       salutation: `Dear ${e.target.value}:`,
                     }));
                   }}
-                  className="w-full px-3 py-2 bg-[#111216] border border-[#202229] rounded-xl text-white focus:outline-none focus:border-[#e5a83b]"
+                  className="w-full px-3 py-2 bg-[#111216] border border-[#202229] rounded-xl text-white focus:outline-none focus:border-zinc-500"
                 />
               </div>
 
@@ -367,7 +367,7 @@ ${letterData.fullName}`;
                     setRecipientTitle(e.target.value);
                     setLetterData((prev) => ({ ...prev, recipientTitle: e.target.value }));
                   }}
-                  className="w-full px-3 py-2 bg-[#111216] border border-[#202229] rounded-xl text-white focus:outline-none focus:border-[#e5a83b]"
+                  className="w-full px-3 py-2 bg-[#111216] border border-[#202229] rounded-xl text-white focus:outline-none focus:border-zinc-500"
                 />
               </div>
             </div>
@@ -387,7 +387,7 @@ ${letterData.fullName}`;
                 value={jobDescription}
                 onChange={(e) => setJobDescription(e.target.value)}
                 placeholder="Paste the requirements and description from the career page..."
-                className="w-full px-3 py-2 bg-[#111216] border border-[#202229] rounded-xl text-white placeholder-[#555866] focus:outline-none focus:border-[#e5a83b] font-mono text-[11px]"
+                className="w-full px-3 py-2 bg-[#111216] border border-[#202229] rounded-xl text-white placeholder-[#555866] focus:outline-none focus:border-zinc-500 font-mono text-[11px]"
               />
             </div>
 
@@ -395,7 +395,7 @@ ${letterData.fullName}`;
             <button
               onClick={handleGenerate}
               disabled={isGenerating || !company || !role}
-              className="w-full flex items-center justify-center gap-2 py-3 rounded-xl bg-[#e5a83b] hover:bg-[#d69a30] text-[#111216] font-extrabold text-xs shadow-md shadow-[#e5a83b]/10 active:scale-[0.98] transition-all cursor-pointer"
+              className="w-full flex items-center justify-center gap-2 py-3 rounded-xl bg-zinc-100 hover:bg-white text-zinc-950 font-extrabold text-xs shadow-md shadow-none active:scale-[0.98] transition-all cursor-pointer"
             >
               <Sparkles className="w-4 h-4 stroke-[2.5]" />
               <span>

@@ -48,7 +48,7 @@ export const ApplicationDetailsModal: React.FC<ApplicationDetailsModalProps> = (
         {/* Header */}
         <div className="sticky top-0 bg-[#16171c]/95 backdrop-blur-md border-b border-[#202229] px-6 py-4 flex items-center justify-between z-10">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-[#111216] border border-[#202229] flex items-center justify-center font-bold text-sm text-[#e5a83b]">
+            <div className="w-9 h-9 rounded-xl bg-[#111216] border border-[#202229] flex items-center justify-center font-bold text-sm text-zinc-100">
               {application.company.charAt(0)}
             </div>
             <div>
@@ -114,7 +114,7 @@ export const ApplicationDetailsModal: React.FC<ApplicationDetailsModalProps> = (
                     href={application.jobUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="p-1.5 rounded-lg text-[#e5a83b] hover:bg-[#201d14]"
+                    className="p-1.5 rounded-lg text-zinc-100 hover:bg-zinc-800"
                     title="Open Career Page"
                   >
                     <ExternalLink className="w-3.5 h-3.5" />
@@ -166,7 +166,7 @@ export const ApplicationDetailsModal: React.FC<ApplicationDetailsModalProps> = (
                 onGenerateCoverLetter(application);
                 onClose();
               }}
-              className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#e5a83b] hover:bg-[#d69a30] text-[#111216] font-bold transition-all"
+              className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-zinc-100 hover:bg-white text-zinc-950 font-bold transition-all"
             >
               <Sparkles className="w-3.5 h-3.5 stroke-[2.5]" />
               <span>Tailor Cover Letter</span>

@@ -69,7 +69,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
         {/* Header */}
         <div className="sticky top-0 bg-[#16171c]/95 backdrop-blur-md border-b border-[#202229] px-6 py-4 flex items-center justify-between z-10">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-xl bg-[#201d14] border border-[#3b321c] flex items-center justify-center text-[#e5a83b]">
+            <div className="w-8 h-8 rounded-xl bg-[#201d14] border border-[#3b321c] flex items-center justify-center text-zinc-100">
               <User className="w-4 h-4" />
             </div>
             <div>
@@ -104,7 +104,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                 onChange={(e) =>
                   setFormData({ ...formData, fullName: e.target.value })
                 }
-                className="w-full px-3.5 py-2.5 bg-[#111216] border border-[#202229] rounded-xl text-white focus:outline-none focus:border-[#e5a83b]"
+                className="w-full px-3.5 py-2.5 bg-[#111216] border border-[#202229] rounded-xl text-white focus:outline-none focus:border-zinc-500"
               />
             </div>
 
@@ -118,7 +118,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                 onChange={(e) =>
                   setFormData({ ...formData, titleSuffix: e.target.value })
                 }
-                className="w-full px-3.5 py-2.5 bg-[#111216] border border-[#202229] rounded-xl text-white focus:outline-none focus:border-[#e5a83b]"
+                className="w-full px-3.5 py-2.5 bg-[#111216] border border-[#202229] rounded-xl text-white focus:outline-none focus:border-zinc-500"
               />
             </div>
           </div>
@@ -135,7 +135,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                 onChange={(e) =>
                   setFormData({ ...formData, email: e.target.value })
                 }
-                className="w-full px-3.5 py-2.5 bg-[#111216] border border-[#202229] rounded-xl text-white focus:outline-none focus:border-[#e5a83b]"
+                className="w-full px-3.5 py-2.5 bg-[#111216] border border-[#202229] rounded-xl text-white focus:outline-none focus:border-zinc-500"
               />
             </div>
 
@@ -149,13 +149,13 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                 onChange={(e) =>
                   setFormData({ ...formData, phone: e.target.value })
                 }
-                className="w-full px-3.5 py-2.5 bg-[#111216] border border-[#202229] rounded-xl text-white focus:outline-none focus:border-[#e5a83b]"
+                className="w-full px-3.5 py-2.5 bg-[#111216] border border-[#202229] rounded-xl text-white focus:outline-none focus:border-zinc-500"
               />
             </div>
           </div>
 
           {/* Links */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="block text-[10px] font-bold uppercase tracking-wider text-[#6c707e] mb-1">
                 Address
@@ -166,7 +166,21 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                 onChange={(e) =>
                   setFormData({ ...formData, address: e.target.value })
                 }
-                className="w-full px-3 py-2 bg-[#111216] border border-[#202229] rounded-xl text-white focus:outline-none focus:border-[#e5a83b]"
+                className="w-full px-3 py-2 bg-[#111216] border border-[#202229] rounded-xl text-white focus:outline-none focus:border-zinc-500"
+              />
+            </div>
+
+            <div>
+              <label className="block text-[10px] font-bold uppercase tracking-wider text-[#6c707e] mb-1">
+                GitHub URL
+              </label>
+              <input
+                type="text"
+                value={formData.github}
+                onChange={(e) =>
+                  setFormData({ ...formData, github: e.target.value })
+                }
+                className="w-full px-3 py-2 bg-[#111216] border border-[#202229] rounded-xl text-white focus:outline-none focus:border-zinc-500"
               />
             </div>
 
@@ -180,7 +194,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                 onChange={(e) =>
                   setFormData({ ...formData, linkedin: e.target.value })
                 }
-                className="w-full px-3 py-2 bg-[#111216] border border-[#202229] rounded-xl text-white focus:outline-none focus:border-[#e5a83b]"
+                className="w-full px-3 py-2 bg-[#111216] border border-[#202229] rounded-xl text-white focus:outline-none focus:border-zinc-500"
               />
             </div>
 
@@ -194,9 +208,24 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                 onChange={(e) =>
                   setFormData({ ...formData, website: e.target.value })
                 }
-                className="w-full px-3 py-2 bg-[#111216] border border-[#202229] rounded-xl text-white focus:outline-none focus:border-[#e5a83b]"
+                className="w-full px-3 py-2 bg-[#111216] border border-[#202229] rounded-xl text-white focus:outline-none focus:border-zinc-500"
               />
             </div>
+          </div>
+
+          {/* Professional Summary */}
+          <div>
+            <label className="block text-[10px] font-bold uppercase tracking-wider text-[#6c707e] mb-1">
+              Professional Summary
+            </label>
+            <textarea
+              rows={3}
+              value={formData.experienceSummary}
+              onChange={(e) =>
+                setFormData({ ...formData, experienceSummary: e.target.value })
+              }
+              className="w-full px-3 py-2 bg-[#111216] border border-[#202229] rounded-xl text-white focus:outline-none focus:border-zinc-500"
+            />
           </div>
 
           {/* Skills */}
@@ -233,12 +262,59 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                   }
                 }}
                 placeholder="Add skill and press Enter..."
-                className="flex-1 px-3 py-1.5 bg-[#111216] border border-[#202229] rounded-xl text-white focus:outline-none focus:border-[#e5a83b]"
+                className="flex-1 px-3 py-1.5 bg-[#111216] border border-[#202229] rounded-xl text-white focus:outline-none focus:border-zinc-500"
               />
               <button
                 type="button"
                 onClick={handleAddSkill}
-                className="px-3 py-1.5 rounded-xl bg-[#201d14] text-[#e5a83b] font-bold border border-[#3b321c]"
+                className="px-3 py-1.5 rounded-xl bg-[#201d14] text-zinc-100 font-bold border border-[#3b321c]"
+              >
+                Add
+              </button>
+            </div>
+          </div>
+
+          {/* Key Achievements */}
+          <div>
+            <label className="block text-[10px] font-bold uppercase tracking-wider text-[#6c707e] mb-1">
+              Key Achievements
+            </label>
+            <div className="space-y-2 mb-2">
+              {formData.keyAchievements.map((ach, idx) => (
+                <div
+                  key={idx}
+                  className="flex items-start justify-between gap-2 p-2.5 bg-[#111216] border border-[#202229] rounded-xl text-zinc-200"
+                >
+                  <span className="text-[11px] leading-relaxed">• {ach}</span>
+                  <button
+                    type="button"
+                    onClick={() => handleRemoveAchievement(idx)}
+                    className="p-1 text-zinc-500 hover:text-rose-400 shrink-0"
+                    title="Remove achievement"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              ))}
+            </div>
+            <div className="flex gap-2">
+              <input
+                type="text"
+                value={newAchievement}
+                onChange={(e) => setNewAchievement(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    e.preventDefault();
+                    handleAddAchievement();
+                  }
+                }}
+                placeholder="Add achievement and press Enter..."
+                className="flex-1 px-3 py-1.5 bg-[#111216] border border-[#202229] rounded-xl text-white focus:outline-none focus:border-zinc-500"
+              />
+              <button
+                type="button"
+                onClick={handleAddAchievement}
+                className="px-3 py-1.5 rounded-xl bg-zinc-800 text-zinc-200 font-bold border border-zinc-700"
               >
                 Add
               </button>
@@ -256,7 +332,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
             </button>
             <button
               type="submit"
-              className="flex items-center gap-1.5 px-5 py-2 rounded-xl bg-[#e5a83b] hover:bg-[#d69a30] text-[#111216] font-bold transition-all"
+              className="flex items-center gap-1.5 px-5 py-2 rounded-xl bg-zinc-100 hover:bg-white text-zinc-950 font-bold transition-all"
             >
               <Save className="w-4 h-4 stroke-[2.5]" />
               <span>Save Profile</span>

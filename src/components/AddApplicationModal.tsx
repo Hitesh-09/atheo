@@ -71,11 +71,11 @@ export const AddApplicationModal: React.FC<AddApplicationModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fade-in">
-      <div className="bg-[#16171c] border border-[#202229] rounded-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto shadow-2xl">
+      <div className="bg-[#121216] border border-zinc-800 rounded-2xl w-full max-w-2xl max-h-[92vh] overflow-y-auto shadow-2xl">
         {/* Modal Header */}
         <div className="sticky top-0 bg-[#16171c]/95 backdrop-blur-md border-b border-[#202229] px-6 py-4 flex items-center justify-between z-10">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-xl bg-[#201d14] border border-[#3b321c] flex items-center justify-center text-[#e5a83b]">
+            <div className="w-8 h-8 rounded-xl bg-[#201d14] border border-[#3b321c] flex items-center justify-center text-zinc-100">
               <Building className="w-4 h-4" />
             </div>
             <div>
@@ -108,14 +108,14 @@ export const AddApplicationModal: React.FC<AddApplicationModalProps> = ({
               value={company}
               onChange={(e) => setCompany(e.target.value)}
               placeholder="e.g. Astro, Stripe, Tinybird"
-              className="w-full px-3.5 py-2.5 bg-[#111216] border border-[#202229] rounded-xl text-white focus:outline-none focus:border-[#e5a83b]"
+              className="w-full px-3.5 py-2.5 bg-[#111216] border border-[#202229] rounded-xl text-white focus:outline-none focus:border-zinc-500"
             />
           </div>
 
           {/* Job Posting / Career URL */}
           <div>
             <label className="block text-[10px] font-bold uppercase tracking-wider text-[#6c707e] mb-1 flex items-center gap-1.5">
-              <Link2 className="w-3.5 h-3.5 text-[#e5a83b]" />
+              <Link2 className="w-3.5 h-3.5 text-zinc-100" />
               <span>Job Posting / Career URL</span>
             </label>
             <input
@@ -123,7 +123,7 @@ export const AddApplicationModal: React.FC<AddApplicationModalProps> = ({
               value={jobUrl}
               onChange={(e) => setJobUrl(e.target.value)}
               placeholder="https://company.com/careers/..."
-              className="w-full px-3.5 py-2.5 bg-[#111216] border border-[#202229] rounded-xl text-white focus:outline-none focus:border-[#e5a83b]"
+              className="w-full px-3.5 py-2.5 bg-[#111216] border border-[#202229] rounded-xl text-white focus:outline-none focus:border-zinc-500"
             />
           </div>
 
@@ -136,7 +136,7 @@ export const AddApplicationModal: React.FC<AddApplicationModalProps> = ({
               <select
                 value={status}
                 onChange={(e) => setStatus(e.target.value as ApplicationStatus)}
-                className="w-full px-3 py-2.5 bg-[#111216] border border-[#202229] rounded-xl text-white focus:outline-none focus:border-[#e5a83b]"
+                className="w-full px-3 py-2.5 bg-[#111216] border border-[#202229] rounded-xl text-white focus:outline-none focus:border-zinc-500"
               >
                 <option value="applied">Applied</option>
                 <option value="screening">Screening</option>
@@ -153,7 +153,7 @@ export const AddApplicationModal: React.FC<AddApplicationModalProps> = ({
               <select
                 value={jobType}
                 onChange={(e) => setJobType(e.target.value as JobType)}
-                className="w-full px-3 py-2.5 bg-[#111216] border border-[#202229] rounded-xl text-white focus:outline-none focus:border-[#e5a83b]"
+                className="w-full px-3 py-2.5 bg-[#111216] border border-[#202229] rounded-xl text-white focus:outline-none focus:border-zinc-500"
               >
                 <option value="Full-time">Full-time</option>
                 <option value="Internship">Internship</option>
@@ -168,11 +168,11 @@ export const AddApplicationModal: React.FC<AddApplicationModalProps> = ({
               Job Description (For AI Cover Letter Generation)
             </label>
             <textarea
-              rows={4}
+              rows={7}
               value={jobDescription}
               onChange={(e) => setJobDescription(e.target.value)}
               placeholder="Paste job description text from the company career page..."
-              className="w-full px-3 py-2 bg-[#111216] border border-[#202229] rounded-xl text-white placeholder-[#555866] focus:outline-none focus:border-[#e5a83b] font-mono text-[11px]"
+              className="w-full px-3.5 py-2.5 bg-[#09090b] border border-zinc-800 rounded-xl text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-zinc-600 font-mono text-xs"
             />
           </div>
 
@@ -190,7 +190,7 @@ export const AddApplicationModal: React.FC<AddApplicationModalProps> = ({
               type="button"
               onClick={handleSaveAndGenerateClick}
               disabled={!company}
-              className="w-full sm:w-auto flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-[#201d14] hover:bg-[#2e2717] text-[#e5a83b] border border-[#3b321c] font-bold transition-all"
+              className="w-full sm:w-auto flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-100 border border-zinc-700 font-bold transition-all"
             >
               <Sparkles className="w-3.5 h-3.5 stroke-[2.5]" />
               <span>Save & Open Cover Letter</span>
@@ -199,7 +199,7 @@ export const AddApplicationModal: React.FC<AddApplicationModalProps> = ({
             <button
               type="submit"
               disabled={!company}
-              className="w-full sm:w-auto flex items-center justify-center gap-1.5 px-5 py-2 rounded-xl bg-[#e5a83b] hover:bg-[#d69a30] text-[#111216] font-bold transition-all"
+              className="w-full sm:w-auto flex items-center justify-center gap-1.5 px-5 py-2 rounded-lg bg-zinc-100 hover:bg-white text-zinc-950 font-semibold transition-colors"
             >
               <Save className="w-4 h-4 stroke-[2.5]" />
               <span>{initialData ? 'Update' : 'Save Application'}</span>

@@ -43,59 +43,59 @@ export const PeriodTracker: React.FC<PeriodTrackerProps> = ({ applications }) =>
   const totalCount = applications.length;
 
   return (
-    <div className="grid grid-cols-2 md:grid-cols-4 gap-3.5">
+    <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
       {/* Today */}
-      <div className="bg-[#16171c] border border-[#202229] rounded-2xl p-4 flex flex-col justify-between hover:border-[#2f323d] transition-all">
-        <div className="flex items-center justify-between text-[#8a8d98] text-xs font-medium mb-1">
+      <div className="bg-[#121216] border border-zinc-800/80 rounded-xl p-4 flex flex-col justify-between hover:border-zinc-700 transition-colors">
+        <div className="flex items-center justify-between text-zinc-400 text-xs font-medium mb-1">
           <span>Today</span>
-          <Clock className="w-4 h-4 text-[#e5a83b]" />
+          <Clock className="w-3.5 h-3.5 text-zinc-500" />
         </div>
-        <div className="text-3xl font-extrabold text-white tracking-tight my-1">
+        <div className="text-2xl font-semibold text-zinc-100 tracking-tight my-1 tabular-nums">
           {todayCount}
         </div>
-        <div className="text-[11px] text-[#6c707e]">
+        <div className="text-[11px] text-zinc-500">
           {todayCount === 1 ? '1 application sent' : `${todayCount} applications sent`}
         </div>
       </div>
 
       {/* Whole Week */}
-      <div className="bg-[#16171c] border border-[#202229] rounded-2xl p-4 flex flex-col justify-between hover:border-[#2f323d] transition-all">
-        <div className="flex items-center justify-between text-[#8a8d98] text-xs font-medium mb-1">
-          <span>Whole Week</span>
-          <Calendar className="w-4 h-4 text-[#e5a83b]" />
+      <div className="bg-[#121216] border border-zinc-800/80 rounded-xl p-4 flex flex-col justify-between hover:border-zinc-700 transition-colors">
+        <div className="flex items-center justify-between text-zinc-400 text-xs font-medium mb-1">
+          <span>This Week</span>
+          <Calendar className="w-3.5 h-3.5 text-zinc-500" />
         </div>
-        <div className="text-3xl font-extrabold text-[#e5a83b] tracking-tight my-1">
+        <div className="text-2xl font-semibold text-zinc-100 tracking-tight my-1 tabular-nums">
           {weekCount}
         </div>
-        <div className="text-[11px] text-[#6c707e]">
+        <div className="text-[11px] text-zinc-500">
           Monday to Sunday
         </div>
       </div>
 
       {/* Whole Month */}
-      <div className="bg-[#16171c] border border-[#202229] rounded-2xl p-4 flex flex-col justify-between hover:border-[#2f323d] transition-all">
-        <div className="flex items-center justify-between text-[#8a8d98] text-xs font-medium mb-1">
-          <span>Whole Month</span>
-          <CalendarDays className="w-4 h-4 text-[#e5a83b]" />
+      <div className="bg-[#121216] border border-zinc-800/80 rounded-xl p-4 flex flex-col justify-between hover:border-zinc-700 transition-colors">
+        <div className="flex items-center justify-between text-zinc-400 text-xs font-medium mb-1">
+          <span>This Month</span>
+          <CalendarDays className="w-3.5 h-3.5 text-zinc-500" />
         </div>
-        <div className="text-3xl font-extrabold text-white tracking-tight my-1">
+        <div className="text-2xl font-semibold text-zinc-100 tracking-tight my-1 tabular-nums">
           {monthCount}
         </div>
-        <div className="text-[11px] text-[#6c707e]">
+        <div className="text-[11px] text-zinc-500">
           {now.toLocaleString('default', { month: 'long' })} cycle
         </div>
       </div>
 
       {/* Total All Time */}
-      <div className="bg-[#16171c] border border-[#202229] rounded-2xl p-4 flex flex-col justify-between hover:border-[#2f323d] transition-all">
-        <div className="flex items-center justify-between text-[#8a8d98] text-xs font-medium mb-1">
+      <div className="bg-[#121216] border border-zinc-800/80 rounded-xl p-4 flex flex-col justify-between hover:border-zinc-700 transition-colors">
+        <div className="flex items-center justify-between text-zinc-400 text-xs font-medium mb-1">
           <span>Total Applications</span>
-          <Briefcase className="w-4 h-4 text-[#e5a83b]" />
+          <Briefcase className="w-3.5 h-3.5 text-zinc-500" />
         </div>
-        <div className="text-3xl font-extrabold text-white tracking-tight my-1">
+        <div className="text-2xl font-semibold text-zinc-100 tracking-tight my-1 tabular-nums">
           {totalCount}
         </div>
-        <div className="text-[11px] text-[#6c707e]">
+        <div className="text-[11px] text-zinc-500">
           All-time tracked
         </div>
       </div>

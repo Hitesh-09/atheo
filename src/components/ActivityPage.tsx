@@ -2,7 +2,6 @@
 
 import React, { useState } from 'react';
 import { Application } from '@/types';
-import { VelocityCard } from './VelocityCard';
 import { BarChart2 } from 'lucide-react';
 
 interface ActivityPageProps {
@@ -102,43 +101,33 @@ export const ActivityPage: React.FC<ActivityPageProps> = ({
         </div>
       </div>
 
-      {/* Main Weekly Activity Visualizer */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-        <div className="lg:col-span-2">
-          <VelocityCard applications={applications} />
+      {/* Activity Overview Summary */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div className="bg-[#121216] border border-zinc-800/80 rounded-xl p-4">
+          <div className="text-[10px] font-semibold uppercase tracking-wider text-zinc-500">
+            Applications in Range
+          </div>
+          <div className="text-2xl font-semibold text-zinc-100 mt-0.5 tabular-nums">
+            {recentApps.length}
+          </div>
+          <div className="text-[11px] text-zinc-500 mt-1">
+            {selectedRange === 'custom'
+              ? `${startDate} to ${endDate}`
+              : selectedRange === '7days'
+              ? 'Past 7 days'
+              : 'Past 30 days'}
+          </div>
         </div>
 
-        {/* Summary Card (Consistency Score removed) */}
-        <div className="bg-[#121216] border border-zinc-800/80 rounded-xl p-4 flex flex-col justify-between">
-          <div>
-            <h3 className="text-sm font-semibold text-zinc-100 mb-0.5">Activity Overview</h3>
-            <p className="text-[11px] text-zinc-500 mb-3">
-              {selectedRange === 'custom'
-                ? `${startDate} to ${endDate}`
-                : selectedRange === '7days'
-                ? 'Past 7 days'
-                : 'Past 30 days'}
-            </p>
-
-            <div className="space-y-3">
-              <div className="p-3 bg-[#09090b] rounded-lg border border-zinc-800/80">
-                <div className="text-[10px] font-semibold uppercase tracking-wider text-zinc-500">
-                  Applications in Range
-                </div>
-                <div className="text-2xl font-semibold text-zinc-100 mt-0.5 tabular-nums">
-                  {recentApps.length}
-                </div>
-              </div>
-
-              <div className="p-3 bg-[#09090b] rounded-lg border border-zinc-800/80">
-                <div className="text-[10px] font-semibold uppercase tracking-wider text-zinc-500">
-                  Daily Average
-                </div>
-                <div className="text-2xl font-semibold text-zinc-100 mt-0.5 tabular-nums">
-                  {(recentApps.length / rangeDays).toFixed(1)} / day
-                </div>
-              </div>
-            </div>
+        <div className="bg-[#121216] border border-zinc-800/80 rounded-xl p-4">
+          <div className="text-[10px] font-semibold uppercase tracking-wider text-zinc-500">
+            Daily Average
+          </div>
+          <div className="text-2xl font-semibold text-zinc-100 mt-0.5 tabular-nums">
+            {(recentApps.length / rangeDays).toFixed(1)} / day
+          </div>
+          <div className="text-[11px] text-zinc-500 mt-1">
+            Across {rangeDays} {rangeDays === 1 ? 'day' : 'days'}
           </div>
         </div>
       </div>

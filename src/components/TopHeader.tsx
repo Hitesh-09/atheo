@@ -37,31 +37,6 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
 
       {/* Top Right Action Buttons */}
       <div className="flex items-center gap-2.5">
-        {/* Import JSON button */}
-        <button
-          onClick={() => fileInputRef.current?.click()}
-          className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-zinc-800 bg-zinc-900/60 hover:bg-zinc-800 text-zinc-300 hover:text-white text-xs font-medium transition-colors"
-        >
-          <Upload className="w-3.5 h-3.5" />
-          <span>Import</span>
-        </button>
-        <input
-          ref={fileInputRef}
-          type="file"
-          accept=".json"
-          onChange={onImportData}
-          className="hidden"
-        />
-
-        {/* Export Backup button */}
-        <button
-          onClick={onExportData}
-          title="Backup JSON"
-          className="p-1.5 rounded-lg border border-zinc-800 bg-zinc-900/60 hover:bg-zinc-800 text-zinc-400 hover:text-white transition-colors hidden sm:flex"
-        >
-          <Download className="w-3.5 h-3.5" />
-        </button>
-
         {/* Primary Action Button */}
         <button
           onClick={onOpenAddModal}

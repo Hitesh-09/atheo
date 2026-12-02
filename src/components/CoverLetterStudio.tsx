@@ -445,7 +445,7 @@ ${letterData.fullName}`;
             <div
               ref={letterRef}
               id="cover-letter-document"
-              className="print-container bg-white text-slate-900 shadow-2xl relative"
+              className="print-container no-invert bg-white text-slate-900 shadow-2xl relative"
               style={{
                 width: '100%',
                 maxWidth: '680px',

@@ -1,7 +1,7 @@
 'use client';
 
-import React from 'react';
-import { Menu, Plus, Upload, Download, Sparkles } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { Menu, Plus, Sun, Moon } from 'lucide-react';
 
 interface TopHeaderProps {
   title: string;
@@ -18,7 +18,27 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
   onImportData,
   onOpenMobileMenu,
 }) => {
-  const fileInputRef = React.useRef<HTMLInputElement>(null);
+  const [isLight, setIsLight] = useState(false);
+
+  useEffect(() => {
+    const saved = localStorage.getItem('atheo_theme_v1');
+    if (saved === 'light') {
+      document.documentElement.classList.add('light-theme');
+      setIsLight(true);
+    }
+  }, []);
+
+  const toggleTheme = () => {
+    const next = !isLight;
+    setIsLight(next);
+    if (next) {
+      document.documentElement.classList.add('light-theme');
+      localStorage.setItem('atheo_theme_v1', 'light');
+    } else {
+      document.documentElement.classList.remove('light-theme');
+      localStorage.setItem('atheo_theme_v1', 'dark');
+    }
+  };
 
   return (
     <header className="no-print h-14 border-b border-zinc-800/80 bg-[#09090b]/95 backdrop-blur-sm px-6 flex items-center justify-between sticky top-0 z-30">
@@ -37,6 +57,15 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
 
       {/* Top Right Action Buttons */}
       <div className="flex items-center gap-2.5">
+        {/* Theme Toggle Button */}
+        <button
+          onClick={toggleTheme}
+          title={isLight ? 'Switch to Dark Theme' : 'Switch to Light Theme'}
+          className="p-2 rounded-lg border border-zinc-800 bg-zinc-900/60 hover:bg-zinc-800 text-zinc-300 hover:text-white transition-colors"
+        >
+          {isLight ? <Moon className="w-3.5 h-3.5" /> : <Sun className="w-3.5 h-3.5" />}
+        </button>
+
         {/* Primary Action Button */}
         <button
           onClick={onOpenAddModal}

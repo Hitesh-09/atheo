@@ -177,7 +177,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onAuthenticated }) => 
                     type="text"
                     value={name}
                     onChange={(e) => setName(e.target.value)}
-                    placeholder="Hitesh Kumar"
+                    placeholder=""
                     className="w-full pl-10 pr-3.5 py-2.5 bg-[#09090b] border border-zinc-800 rounded-xl text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-zinc-600"
                   />
                 </div>
@@ -195,7 +195,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onAuthenticated }) => 
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="you@example.com"
+                  placeholder=""
                   className="w-full pl-10 pr-3.5 py-2.5 bg-[#09090b] border border-zinc-800 rounded-xl text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-zinc-600"
                 />
               </div>
@@ -212,7 +212,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onAuthenticated }) => 
                   type="password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder="••••••••"
+                  placeholder=""
                   className="w-full pl-10 pr-3.5 py-2.5 bg-[#09090b] border border-zinc-800 rounded-xl text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-zinc-600"
                 />
               </div>

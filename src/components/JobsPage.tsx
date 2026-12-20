@@ -111,7 +111,7 @@ export const JobsPage: React.FC<JobsPageProps> = ({ applications, onViewDetails 
   };
 
   return (
-    <div className="bg-[#121216] text-zinc-100 rounded-2xl border border-zinc-800/80 shadow-sm p-6 md:p-8 space-y-5">
+    <div className="bg-[#121216] text-zinc-100 rounded-2xl border border-zinc-800/80 shadow-sm p-4 sm:p-6 md:p-8 space-y-5">
       {/* Header Row */}
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div>

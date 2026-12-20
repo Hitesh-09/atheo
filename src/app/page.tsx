@@ -407,7 +407,7 @@ export default function Home() {
       <div className="flex-1 flex flex-col min-w-0">
 
         {/* Dynamic Pages */}
-        <main className="flex-1 p-5 space-y-4 max-w-7xl w-full mx-auto">
+        <main className="flex-1 p-3 sm:p-5 space-y-4 max-w-7xl w-full mx-auto">
           {/* TAB: Atheo Landing / Overview */}
           {activeTab === 'landing' && (
             <AtheoOverviewPage

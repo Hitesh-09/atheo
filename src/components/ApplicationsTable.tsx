@@ -2,15 +2,7 @@
 
 import React, { useState } from 'react';
 import { Application, ApplicationStatus } from '@/types';
-import {
-  Search,
-  ExternalLink,
-  Sparkles,
-  Trash2,
-  Star,
-  Copy,
-  Check,
-} from 'lucide-react';
+import { Search, ExternalLink, Trash2 } from 'lucide-react';
 
 interface ApplicationsTableProps {
   applications: Application[];
@@ -24,75 +16,24 @@ interface ApplicationsTableProps {
 export const ApplicationsTable: React.FC<ApplicationsTableProps> = ({
   applications,
   onUpdateStatus,
-  onEditApplication,
   onDeleteApplication,
-  onGenerateCoverLetter,
   onViewDetails,
 }) => {
   const [search, setSearch] = useState('');
-  const [filter, setFilter] = useState<string>('active');
-  const [favorites, setFavorites] = useState<Record<string, boolean>>({});
-  const [copiedId, setCopiedId] = useState<string | null>(null);
-  const [sortOrder, setSortOrder] = useState<'desc' | 'asc'>('desc');
-  const [selectedIds, setSelectedIds] = useState<Record<string, boolean>>({});
+  const [filter, setFilter] = useState<string>('all');
 
-  const toggleFavorite = (id: string, e: React.MouseEvent) => {
-    e.stopPropagation();
-    setFavorites((prev) => ({ ...prev, [id]: !prev[id] }));
-  };
+  const filteredApps = applications
+    .filter((app) => {
+      const matchesSearch =
+        app.company.toLowerCase().includes(search.toLowerCase()) ||
+        (app.role && app.role.toLowerCase().includes(search.toLowerCase())) ||
+        (app.location && app.location.toLowerCase().includes(search.toLowerCase()));
 
-  const activeApps = applications.filter(
-    (a) => a.status === 'applied' || a.status === 'screening' || a.status === 'interview'
-  );
-
-  const filteredApps = applications.filter((app) => {
-    const matchesSearch =
-      app.company.toLowerCase().includes(search.toLowerCase()) ||
-      (app.role && app.role.toLowerCase().includes(search.toLowerCase())) ||
-      (app.location && app.location.toLowerCase().includes(search.toLowerCase()));
-
-    if (!matchesSearch) return false;
-
-    if (filter === 'all') return true;
-    if (filter === 'active') {
-      return (
-        app.status === 'applied' ||
-        app.status === 'screening' ||
-        app.status === 'interview'
-      );
-    }
-    if (filter === 'favorites') return favorites[app.id];
-    return app.status === filter;
-  }).sort((a, b) => {
-    const dateA = a.appliedDate || '';
-    const dateB = b.appliedDate || '';
-    return sortOrder === 'desc'
-      ? dateB.localeCompare(dateA)
-      : dateA.localeCompare(dateB);
-  });
-
-  const allSelected =
-    filteredApps.length > 0 && filteredApps.every((app) => selectedIds[app.id]);
-
-  const toggleSelectAll = () => {
-    if (allSelected) {
-      const next = { ...selectedIds };
-      filteredApps.forEach((app) => {
-        delete next[app.id];
-      });
-      setSelectedIds(next);
-    } else {
-      const next = { ...selectedIds };
-      filteredApps.forEach((app) => {
-        next[app.id] = true;
-      });
-      setSelectedIds(next);
-    }
-  };
-
-  const toggleSelectOne = (id: string) => {
-    setSelectedIds((prev) => ({ ...prev, [id]: !prev[id] }));
-  };
+      if (!matchesSearch) return false;
+      if (filter === 'all') return true;
+      return app.status === filter;
+    })
+    .sort((a, b) => (b.appliedDate || '').localeCompare(a.appliedDate || ''));
 
   const getStatusBadge = (status: ApplicationStatus) => {
     switch (status) {
@@ -111,23 +52,8 @@ export const ApplicationsTable: React.FC<ApplicationsTableProps> = ({
     }
   };
 
-  const handleCopyLink = (app: Application, e: React.MouseEvent) => {
-    e.stopPropagation();
-    const url = app.jobUrl || app.applicationUrl || '';
-    if (url) {
-      navigator.clipboard.writeText(url);
-      setCopiedId(app.id);
-      setTimeout(() => setCopiedId(null), 2000);
-    }
-  };
-
   const filterTabs = [
     { id: 'all', label: `All ${applications.length}` },
-    { id: 'active', label: `Active ${activeApps.length}` },
-    {
-      id: 'favorites',
-      label: `★ Favorites ${Object.values(favorites).filter(Boolean).length}`,
-    },
     {
       id: 'applied',
       label: `Applied ${applications.filter((a) => a.status === 'applied').length}`,
@@ -174,7 +100,7 @@ export const ApplicationsTable: React.FC<ApplicationsTableProps> = ({
               onClick={() => setFilter(tab.id)}
               className={`px-3 py-1.5 rounded-lg font-medium transition-colors whitespace-nowrap ${
                 isActive
-                  ? 'bg-zinc-100 text-zinc-950 font-semibold'
+                  ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/40 font-semibold'
                   : 'bg-[#121216] text-zinc-400 hover:text-zinc-100 border border-zinc-800/80 hover:border-zinc-700'
               }`}
             >
@@ -190,20 +116,6 @@ export const ApplicationsTable: React.FC<ApplicationsTableProps> = ({
           <table className="w-full text-left text-xs">
             <thead className="bg-[#0e0e11] border-b border-zinc-800/80 text-[10px] font-semibold uppercase tracking-wider text-zinc-500">
               <tr>
-                <th className="py-3 px-4 w-8">
-                  <input
-                    type="checkbox"
-                    checked={allSelected}
-                    onChange={toggleSelectAll}
-                    className="rounded bg-zinc-900 border-zinc-700 accent-zinc-100 cursor-pointer"
-                  />
-                </th>
-                <th
-                  onClick={() => setSortOrder((prev) => (prev === 'desc' ? 'asc' : 'desc'))}
-                  className="py-3 px-4 cursor-pointer hover:text-zinc-200 select-none transition-colors"
-                >
-                  Date {sortOrder === 'desc' ? '↓' : '↑'}
-                </th>
                 <th className="py-3 px-4">Company</th>
                 <th className="py-3 px-4">Status</th>
                 <th className="py-3 px-4">Company Page</th>
@@ -213,7 +125,7 @@ export const ApplicationsTable: React.FC<ApplicationsTableProps> = ({
             <tbody className="divide-y divide-zinc-800/60">
               {filteredApps.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="py-12 text-center text-zinc-500">
+                  <td colSpan={4} className="py-12 text-center text-zinc-500">
                     No applications matching current filters.
                   </td>
                 </tr>
@@ -221,44 +133,21 @@ export const ApplicationsTable: React.FC<ApplicationsTableProps> = ({
                 filteredApps.map((app) => (
                   <tr
                     key={app.id}
-                    onClick={() => onViewDetails(app)}
-                    className="hover:bg-zinc-900/50 cursor-pointer transition-colors group"
+                    className="hover:bg-zinc-900/50 transition-colors"
                   >
-                    {/* Checkbox */}
-                    <td className="py-3 px-4" onClick={(e) => e.stopPropagation()}>
-                      <input
-                        type="checkbox"
-                        checked={!!selectedIds[app.id]}
-                        onChange={() => toggleSelectOne(app.id)}
-                        className="rounded bg-zinc-900 border-zinc-700 accent-zinc-100 cursor-pointer"
-                      />
-                    </td>
-
-                    {/* Date */}
-                    <td className="py-3 px-4 text-zinc-400 whitespace-nowrap font-mono text-[11px]">
-                      {app.appliedDate || 'Nov 24'}
-                    </td>
-
-                    {/* Company (with direct career link indicator) */}
+                    {/* Company */}
                     <td className="py-3 px-4">
-                      <div className="flex items-center gap-1.5 font-medium text-zinc-100 group-hover:text-white transition-colors">
-                        <span>{app.company}</span>
-                        {app.jobUrl && (
-                          <a
-                            href={app.jobUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            onClick={(e) => e.stopPropagation()}
-                            className="text-zinc-500 hover:text-zinc-200 p-0.5"
-                          >
-                            <ExternalLink className="w-3.5 h-3.5" />
-                          </a>
-                        )}
-                      </div>
+                      <button
+                        type="button"
+                        onClick={() => onViewDetails(app)}
+                        className="font-medium text-zinc-100 hover:text-emerald-400 transition-colors text-left cursor-pointer"
+                      >
+                        {app.company}
+                      </button>
                     </td>
 
                     {/* Status Pill */}
-                    <td className="py-3 px-4" onClick={(e) => e.stopPropagation()}>
+                    <td className="py-3 px-4">
                       <select
                         value={app.status}
                         onChange={(e) =>
@@ -276,19 +165,16 @@ export const ApplicationsTable: React.FC<ApplicationsTableProps> = ({
                       </select>
                     </td>
 
-                    {/* Company Page Direct Link */}
-                    <td className="py-3 px-4" onClick={(e) => e.stopPropagation()}>
+                    {/* Company Page */}
+                    <td className="py-3 px-4">
                       {app.jobUrl || app.applicationUrl ? (
                         <a
                           href={app.jobUrl || app.applicationUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1.5 text-xs text-zinc-400 hover:text-zinc-100 transition-colors max-w-[220px]"
-                          title={app.jobUrl || app.applicationUrl}
+                          className="inline-flex items-center gap-1.5 text-xs text-zinc-300 hover:text-emerald-400 transition-colors"
                         >
-                          <span className="truncate">
-                            {(app.jobUrl || app.applicationUrl || '').replace(/^https?:\/\/(www\.)?/, '')}
-                          </span>
+                          <span>Open page</span>
                           <ExternalLink className="w-3 h-3 shrink-0" />
                         </a>
                       ) : (
@@ -296,58 +182,15 @@ export const ApplicationsTable: React.FC<ApplicationsTableProps> = ({
                       )}
                     </td>
 
-                    {/* Actions: Tailor Cover Letter, Favorite, Copy Link, Delete */}
-                    <td
-                      className="py-3 px-4 text-right whitespace-nowrap"
-                      onClick={(e) => e.stopPropagation()}
-                    >
-                      <div className="flex items-center justify-end gap-1 text-zinc-500">
-                        {/* Cover Letter Studio Generator Shortcut */}
-                        <button
-                          onClick={() => onGenerateCoverLetter(app)}
-                          title="Generate Cover Letter"
-                          className="flex items-center gap-1 px-2.5 py-1 rounded-md bg-zinc-800/80 hover:bg-zinc-700 text-zinc-200 border border-zinc-700/60 text-[10px] font-medium transition-colors mr-1"
-                        >
-                          <Sparkles className="w-3 h-3 text-zinc-300" />
-                          <span>Letter</span>
-                        </button>
-
-                        {/* Favorite Star */}
-                        <button
-                          onClick={(e) => toggleFavorite(app.id, e)}
-                          className="p-1 rounded hover:text-zinc-200 transition-colors"
-                        >
-                          <Star
-                            className={`w-3.5 h-3.5 ${
-                              favorites[app.id]
-                                ? 'fill-zinc-100 text-zinc-100'
-                                : ''
-                            }`}
-                          />
-                        </button>
-
-                        {/* Copy Link */}
-                        <button
-                          onClick={(e) => handleCopyLink(app, e)}
-                          title="Copy Link"
-                          className="p-1 rounded hover:text-zinc-200 transition-colors"
-                        >
-                          {copiedId === app.id ? (
-                            <Check className="w-3.5 h-3.5 text-emerald-400" />
-                          ) : (
-                            <Copy className="w-3.5 h-3.5" />
-                          )}
-                        </button>
-
-                        {/* Delete */}
-                        <button
-                          onClick={() => onDeleteApplication(app.id)}
-                          title="Delete"
-                          className="p-1 rounded hover:text-rose-400 transition-colors"
-                        >
-                          <Trash2 className="w-3.5 h-3.5" />
-                        </button>
-                      </div>
+                    {/* Actions */}
+                    <td className="py-3 px-4 text-right whitespace-nowrap">
+                      <button
+                        onClick={() => onDeleteApplication(app.id)}
+                        title="Delete"
+                        className="p-1.5 rounded-lg text-zinc-500 hover:text-rose-400 hover:bg-zinc-800/80 transition-colors"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
                     </td>
                   </tr>
                 ))

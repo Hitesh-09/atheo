@@ -16,13 +16,14 @@ import {
   INITIAL_APPLICATIONS,
   DEFAULT_RESUMES,
 } from '@/lib/storage';
-import { Sidebar } from '@/components/Sidebar';
 import { LandingPage } from '@/components/LandingPage';
 import { supabase, isSupabaseConfigured } from '@/lib/supabase';
 import { TopHeader } from '@/components/TopHeader';
 import { PeriodTracker } from '@/components/PeriodTracker';
 import { ApplicationsTable } from '@/components/ApplicationsTable';
-import { ActivityPage } from '@/components/ActivityPage';
+import { CompanyStageTracker } from '@/components/CompanyStageTracker';
+import { JobsPage } from '@/components/JobsPage';
+import { AtheoOverviewPage } from '@/components/AtheoOverviewPage';
 import { ResumeVaultPage } from '@/components/ResumeVaultPage';
 import { CoverLetterStudio } from '@/components/CoverLetterStudio';
 import { AddApplicationModal } from '@/components/AddApplicationModal';
@@ -39,7 +40,8 @@ export default function Home() {
   const [userProfile, setUserProfile] = useState<UserProfile>(DEFAULT_USER_PROFILE);
   const [resumes, setResumes] = useState<ResumeItem[]>(DEFAULT_RESUMES);
 
-  const [activeTab, setActiveTab] = useState<'tracker' | 'activity' | 'resumes' | 'cover-letter'>('tracker');
+  const [activeTab, setActiveTab] = useState<'landing' | 'tracker' | 'jobs' | 'resumes' | 'cover-letter'>('tracker');
+  const [trackerView, setTrackerView] = useState<'board' | 'table'>('board');
 
   // Modals
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
@@ -366,10 +368,12 @@ export default function Home() {
 
   const getPageTitle = () => {
     switch (activeTab) {
+      case 'landing':
+        return 'Atheo';
       case 'tracker':
         return 'Job Tracker';
-      case 'activity':
-        return 'Weekly Activity & Trends';
+      case 'jobs':
+        return 'Jobs';
       case 'resumes':
         return 'Resume & CV Vault';
       case 'cover-letter':
@@ -380,60 +384,99 @@ export default function Home() {
   };
 
   return (
-    <div className="min-h-screen bg-[#09090b] text-zinc-100 flex">
-      {/* Left Sidebar */}
-      <Sidebar
+    <div className="min-h-screen bg-[#09090b] text-zinc-100 flex flex-col">
+      {/* Floating Top Center Navbar */}
+      <TopHeader
+        title={getPageTitle()}
         activeTab={activeTab}
         setActiveTab={setActiveTab}
+        totalApplications={applications.length}
         onOpenProfileViewModal={() => setIsProfileViewOpen(true)}
         onOpenProfileEditModal={() => setIsProfileEditOpen(true)}
         onSignOut={handleSignOut}
-        totalApplications={applications.length}
-        userProfile={userProfile}
-        isOpenMobile={isMobileMenuOpen}
-        onCloseMobile={() => setIsMobileMenuOpen(false)}
+        onOpenMobileMenu={() => setIsMobileMenuOpen(true)}
+        onOpenAddModal={() => {
+          setEditingApplication(null);
+          setIsAddModalOpen(true);
+        }}
+        onExportData={handleExportData}
+        onImportData={handleImportData}
       />
 
       {/* Main Content Area */}
       <div className="flex-1 flex flex-col min-w-0">
-        {/* Top Header */}
-        <TopHeader
-          title={getPageTitle()}
-          onOpenMobileMenu={() => setIsMobileMenuOpen(true)}
-          onOpenAddModal={() => {
-            setEditingApplication(null);
-            setIsAddModalOpen(true);
-          }}
-          onExportData={handleExportData}
-          onImportData={handleImportData}
-        />
 
         {/* Dynamic Pages */}
         <main className="flex-1 p-5 space-y-4 max-w-7xl w-full mx-auto">
+          {/* TAB: Atheo Landing / Overview */}
+          {activeTab === 'landing' && (
+            <AtheoOverviewPage
+              onNavigate={setActiveTab}
+              onOpenAddModal={() => {
+                setEditingApplication(null);
+                setIsAddModalOpen(true);
+              }}
+            />
+          )}
+
           {/* TAB 1: Main Job Tracker Dashboard */}
           {activeTab === 'tracker' && (
             <>
-              {/* Tracker: How many applications made Today / Whole Week / Whole Month */}
-              <PeriodTracker applications={applications} />
+              {/* View Switcher: Board / Table */}
+              <div className="flex items-center justify-between">
+                <h2 className="text-sm font-semibold text-zinc-100">
+                  Company Status Tracker
+                </h2>
+                <div className="inline-flex items-center p-1 rounded-full bg-zinc-900 border border-zinc-800">
+                  <button
+                    onClick={() => setTrackerView('board')}
+                    className={`px-3.5 py-1 rounded-full text-xs font-medium transition-colors ${
+                      trackerView === 'board'
+                        ? 'bg-zinc-100 text-zinc-950'
+                        : 'text-zinc-400 hover:text-zinc-100'
+                    }`}
+                  >
+                    Stages
+                  </button>
+                  <button
+                    onClick={() => setTrackerView('table')}
+                    className={`px-3.5 py-1 rounded-full text-xs font-medium transition-colors ${
+                      trackerView === 'table'
+                        ? 'bg-zinc-100 text-zinc-950'
+                        : 'text-zinc-400 hover:text-zinc-100'
+                    }`}
+                  >
+                    Table
+                  </button>
+                </div>
+              </div>
 
-              {/* Applications Table */}
-              <ApplicationsTable
-                applications={applications}
-                onUpdateStatus={handleUpdateStatus}
-                onEditApplication={(app) => {
-                  setEditingApplication(app);
-                  setIsAddModalOpen(true);
-                }}
-                onDeleteApplication={handleDeleteApplication}
-                onGenerateCoverLetter={handleOpenStudioForApp}
-                onViewDetails={(app) => setInspectingApplication(app)}
-              />
+              {trackerView === 'board' ? (
+                <CompanyStageTracker
+                  applications={applications}
+                  onUpdateStatus={handleUpdateStatus}
+                  onDeleteApplication={handleDeleteApplication}
+                  onViewDetails={(app) => setInspectingApplication(app)}
+                />
+              ) : (
+                <ApplicationsTable
+                  applications={applications}
+                  onUpdateStatus={handleUpdateStatus}
+                  onEditApplication={(app) => {
+                    setEditingApplication(app);
+                    setIsAddModalOpen(true);
+                  }}
+                  onDeleteApplication={handleDeleteApplication}
+                  onGenerateCoverLetter={handleOpenStudioForApp}
+                  onViewDetails={(app) => setInspectingApplication(app)}
+                />
+              )}
             </>
           )}
 
-          {/* TAB 2: Weekly Activity & Trends */}
-          {activeTab === 'activity' && (
-            <ActivityPage
+          {/* TAB: Jobs Directory */}
+          {activeTab === 'jobs' && (
+            <JobsPage
               applications={applications}
               onViewDetails={(app) => setInspectingApplication(app)}
             />

@@ -79,10 +79,10 @@ export const KanbanBoard: React.FC<KanbanBoardProps> = ({
         return (
           <div
             key={col.id}
-            className="bg-[#0e1524] border border-[#1b263b] rounded-2xl p-3 flex flex-col min-h-[500px]"
+            className="bg-[#121216] border border-zinc-800/80 rounded-2xl p-3 flex flex-col min-h-[460px]"
           >
             {/* Column Header */}
-            <div className="flex items-center justify-between pb-3 mb-3 border-b border-[#1b263b]">
+            <div className="flex items-center justify-between pb-3 mb-3 border-b border-zinc-800/80">
               <div className="flex items-center gap-2">
                 <span
                   className={`w-2.5 h-2.5 rounded-full ${
@@ -97,7 +97,7 @@ export const KanbanBoard: React.FC<KanbanBoardProps> = ({
                       : 'bg-rose-500'
                   }`}
                 />
-                <h3 className="text-xs font-semibold text-slate-200">
+                <h3 className="text-xs font-semibold text-zinc-100">
                   {col.title}
                 </h3>
               </div>
@@ -111,7 +111,7 @@ export const KanbanBoard: React.FC<KanbanBoardProps> = ({
             {/* Applications List */}
             <div className="space-y-3 flex-1">
               {colApps.length === 0 ? (
-                <div className="h-32 border border-dashed border-[#1f2b42] rounded-xl flex items-center justify-center text-slate-600 text-xs">
+                <div className="h-32 border border-dashed border-zinc-800 rounded-xl flex items-center justify-center text-zinc-500 text-xs">
                   No applications
                 </div>
               ) : (

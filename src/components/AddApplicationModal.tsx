@@ -1,14 +1,14 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { Application, ApplicationStatus, JobType, WorkMode } from '@/types';
-import { X, Sparkles, Save, Building, Link2 } from 'lucide-react';
+import { Application } from '@/types';
+import { X, Building, Link2, Calendar, Save } from 'lucide-react';
 
 interface AddApplicationModalProps {
   isOpen: boolean;
   onClose: () => void;
   onSave: (appData: Omit<Application, 'id' | 'createdAt' | 'updatedAt'>) => void;
-  onSaveAndGenerate: (appData: Omit<Application, 'id' | 'createdAt' | 'updatedAt'>) => void;
+  onSaveAndGenerate?: (appData: Omit<Application, 'id' | 'createdAt' | 'updatedAt'>) => void;
   initialData?: Application | null;
 }
 
@@ -16,13 +16,10 @@ export const AddApplicationModal: React.FC<AddApplicationModalProps> = ({
   isOpen,
   onClose,
   onSave,
-  onSaveAndGenerate,
   initialData,
 }) => {
   const [company, setCompany] = useState('');
   const [jobUrl, setJobUrl] = useState('');
-  const [status, setStatus] = useState<ApplicationStatus>('applied');
-  const [jobType, setJobType] = useState<JobType>('Full-time');
   const [appliedDate, setAppliedDate] = useState<string>(
     new Date().toISOString().split('T')[0]
   );
@@ -32,8 +29,6 @@ export const AddApplicationModal: React.FC<AddApplicationModalProps> = ({
     if (initialData) {
       setCompany(initialData.company || '');
       setJobUrl(initialData.jobUrl || '');
-      setStatus(initialData.status || 'applied');
-      setJobType(initialData.jobType || 'Full-time');
       setAppliedDate(
         initialData.appliedDate || new Date().toISOString().split('T')[0]
       );
@@ -41,8 +36,6 @@ export const AddApplicationModal: React.FC<AddApplicationModalProps> = ({
     } else {
       setCompany('');
       setJobUrl('');
-      setStatus('applied');
-      setJobType('Full-time');
       setAppliedDate(new Date().toISOString().split('T')[0]);
       setJobDescription('');
     }
@@ -50,177 +43,127 @@ export const AddApplicationModal: React.FC<AddApplicationModalProps> = ({
 
   if (!isOpen) return null;
 
-  const getPayload = (): Omit<Application, 'id' | 'createdAt' | 'updatedAt'> => ({
-    company: company.trim(),
-    role: initialData?.role || 'Software Engineer',
-    jobUrl: jobUrl.trim(),
-    status,
-    jobType,
-    workMode: 'Remote',
-    location: 'Remote',
-    jobDescription: jobDescription.trim() || undefined,
-    appliedDate: appliedDate || new Date().toISOString().split('T')[0],
-  });
-
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!company) return;
-    onSave(getPayload());
-    onClose();
-  };
-
-  const handleSaveAndGenerateClick = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!company) return;
-    onSaveAndGenerate(getPayload());
+    if (!company.trim()) return;
+    onSave({
+      company: company.trim(),
+      role: initialData?.role || 'Software Engineer',
+      jobUrl: jobUrl.trim(),
+      status: initialData?.status || 'applied',
+      jobType: initialData?.jobType || 'Full-time',
+      workMode: initialData?.workMode || 'Remote',
+      location: initialData?.location || 'Remote',
+      jobDescription: jobDescription.trim() || undefined,
+      appliedDate: appliedDate || new Date().toISOString().split('T')[0],
+    });
     onClose();
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fade-in">
-      <div className="bg-[#121216] border border-zinc-800 rounded-2xl w-full max-w-2xl max-h-[92vh] overflow-y-auto shadow-2xl">
-        {/* Modal Header */}
-        <div className="sticky top-0 bg-[#16171c]/95 backdrop-blur-md border-b border-[#202229] px-6 py-4 flex items-center justify-between z-10">
-          <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-xl bg-[#201d14] border border-[#3b321c] flex items-center justify-center text-zinc-100">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+      <div className="bg-[#121216] border border-zinc-800/90 rounded-3xl w-full max-w-lg max-h-[90vh] overflow-y-auto shadow-2xl">
+        {/* Header */}
+        <div className="px-6 pt-6 pb-4 flex items-start justify-between">
+          <div className="flex items-center gap-3">
+            <div className="w-9 h-9 rounded-2xl bg-zinc-900 border border-zinc-800 flex items-center justify-center text-zinc-100">
               <Building className="w-4 h-4" />
             </div>
             <div>
-              <h3 className="text-sm font-bold text-white">
+              <h3 className="text-base font-semibold text-zinc-100 tracking-tight">
                 {initialData ? 'Edit Application' : 'Log Application'}
               </h3>
-              <p className="text-[11px] text-[#6c707e]">
-                Track company career links & auto-generate matching cover letters
+              <p className="text-xs text-zinc-500 mt-0.5">
+                Save a new application to your tracker
               </p>
             </div>
           </div>
           <button
+            type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg text-[#8a8d98] hover:text-white hover:bg-[#1f2129] transition-all"
+            aria-label="Close modal"
+            className="p-1.5 rounded-full text-zinc-500 hover:text-zinc-100 hover:bg-zinc-800/80 transition-colors"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
-        {/* Modal Form */}
-        <form onSubmit={handleSubmit} className="p-6 space-y-4 text-xs">
+        {/* Form */}
+        <form onSubmit={handleSubmit} className="px-6 pb-6 space-y-4">
           {/* Company Name */}
-          <div>
-            <label className="block text-[10px] font-bold uppercase tracking-wider text-[#6c707e] mb-1">
-              Company Name *
+          <div className="space-y-1.5">
+            <label className="block text-[11px] font-medium text-zinc-400">
+              Company Name <span className="text-zinc-500">*</span>
             </label>
             <input
               required
               type="text"
               value={company}
               onChange={(e) => setCompany(e.target.value)}
-              placeholder="e.g. Astro, Stripe, Tinybird"
-              className="w-full px-3.5 py-2.5 bg-[#111216] border border-[#202229] rounded-xl text-white focus:outline-none focus:border-zinc-500"
+              placeholder="e.g. Stripe, Linear, Vercel"
+              className="w-full h-10 px-3.5 bg-[#09090b] border border-zinc-800 rounded-xl text-sm text-zinc-100 placeholder:text-zinc-600 focus:outline-none focus:border-zinc-500 transition-colors"
             />
           </div>
 
-          {/* Job Posting / Career URL */}
-          <div>
-            <label className="block text-[10px] font-bold uppercase tracking-wider text-[#6c707e] mb-1 flex items-center gap-1.5">
-              <Link2 className="w-3.5 h-3.5 text-zinc-100" />
-              <span>Job Posting / Career URL</span>
+          {/* Job URL */}
+          <div className="space-y-1.5">
+            <label className="block text-[11px] font-medium text-zinc-400 flex items-center gap-1.5">
+              <Link2 className="w-3.5 h-3.5 text-zinc-500" />
+              <span>Job Posting URL</span>
             </label>
             <input
               type="url"
               value={jobUrl}
               onChange={(e) => setJobUrl(e.target.value)}
               placeholder="https://company.com/careers/..."
-              className="w-full px-3.5 py-2.5 bg-[#111216] border border-[#202229] rounded-xl text-white focus:outline-none focus:border-zinc-500"
+              className="w-full h-10 px-3.5 bg-[#09090b] border border-zinc-800 rounded-xl text-sm text-zinc-100 placeholder:text-zinc-600 focus:outline-none focus:border-zinc-500 transition-colors"
             />
           </div>
 
-          {/* Status, Type & Date Applied */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
-            <div>
-              <label className="block text-[10px] font-bold uppercase tracking-wider text-[#6c707e] mb-1">
-                Status
-              </label>
-              <select
-                value={status}
-                onChange={(e) => setStatus(e.target.value as ApplicationStatus)}
-                className="w-full px-3 py-2.5 bg-[#111216] border border-[#202229] rounded-xl text-white focus:outline-none focus:border-zinc-500"
-              >
-                <option value="applied">Applied</option>
-                <option value="screening">Screening</option>
-                <option value="interview">Interview</option>
-                <option value="offer">Offer</option>
-                <option value="rejected">Rejected</option>
-              </select>
-            </div>
-
-            <div>
-              <label className="block text-[10px] font-bold uppercase tracking-wider text-[#6c707e] mb-1">
-                Type
-              </label>
-              <select
-                value={jobType}
-                onChange={(e) => setJobType(e.target.value as JobType)}
-                className="w-full px-3 py-2.5 bg-[#111216] border border-[#202229] rounded-xl text-white focus:outline-none focus:border-zinc-500"
-              >
-                <option value="Full-time">Full-time</option>
-                <option value="Internship">Internship</option>
-                <option value="Contract">Contract</option>
-              </select>
-            </div>
-
-            <div>
-              <label className="block text-[10px] font-bold uppercase tracking-wider text-[#6c707e] mb-1">
-                Date Applied
-              </label>
-              <input
-                type="date"
-                value={appliedDate}
-                onChange={(e) => setAppliedDate(e.target.value)}
-                className="w-full px-3 py-2.5 bg-[#111216] border border-[#202229] rounded-xl text-white focus:outline-none focus:border-zinc-500"
-              />
-            </div>
+          {/* Date Applied */}
+          <div className="space-y-1.5">
+            <label className="block text-[11px] font-medium text-zinc-400 flex items-center gap-1.5">
+              <Calendar className="w-3.5 h-3.5 text-zinc-500" />
+              <span>Date Applied</span>
+            </label>
+            <input
+              type="date"
+              value={appliedDate}
+              onChange={(e) => setAppliedDate(e.target.value)}
+              className="w-full h-10 px-3.5 bg-[#09090b] border border-zinc-800 rounded-xl text-sm text-zinc-100 focus:outline-none focus:border-zinc-500 transition-colors"
+            />
           </div>
 
-          {/* Job Description (For Cover Letter) */}
-          <div>
-            <label className="block text-[10px] font-bold uppercase tracking-wider text-[#6c707e] mb-1">
-              Job Description (For AI Cover Letter Generation)
+          {/* Job Description */}
+          <div className="space-y-1.5">
+            <label className="block text-[11px] font-medium text-zinc-400">
+              Job Description <span className="text-zinc-600">(optional)</span>
             </label>
             <textarea
-              rows={7}
+              rows={5}
               value={jobDescription}
               onChange={(e) => setJobDescription(e.target.value)}
-              placeholder="Paste job description text from the company career page..."
-              className="w-full px-3.5 py-2.5 bg-[#09090b] border border-zinc-800 rounded-xl text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-zinc-600 font-mono text-xs"
+              placeholder="Paste the job description or key notes..."
+              className="w-full px-3.5 py-2.5 bg-[#09090b] border border-zinc-800 rounded-xl text-xs text-zinc-100 placeholder:text-zinc-600 focus:outline-none focus:border-zinc-500 resize-none transition-colors"
             />
           </div>
 
           {/* Actions */}
-          <div className="pt-4 border-t border-[#202229] flex flex-col sm:flex-row items-center justify-end gap-2.5">
+          <div className="pt-2 flex items-center justify-end gap-2.5">
             <button
               type="button"
               onClick={onClose}
-              className="w-full sm:w-auto px-4 py-2 rounded-xl text-[#8a8d98] hover:text-white"
+              className="h-9 px-4 rounded-full text-xs font-medium text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800/80 transition-colors"
             >
               Cancel
             </button>
 
             <button
-              type="button"
-              onClick={handleSaveAndGenerateClick}
-              disabled={!company}
-              className="w-full sm:w-auto flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-100 border border-zinc-700 font-bold transition-all"
-            >
-              <Sparkles className="w-3.5 h-3.5 stroke-[2.5]" />
-              <span>Save & Open Cover Letter</span>
-            </button>
-
-            <button
               type="submit"
-              disabled={!company}
-              className="w-full sm:w-auto flex items-center justify-center gap-1.5 px-5 py-2 rounded-lg bg-zinc-100 hover:bg-white text-zinc-950 font-semibold transition-colors"
+              disabled={!company.trim()}
+              className="h-9 px-5 rounded-full bg-emerald-500 hover:bg-emerald-400 disabled:opacity-40 disabled:cursor-not-allowed text-zinc-950 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors"
             >
-              <Save className="w-4 h-4 stroke-[2.5]" />
+              <Save className="w-3.5 h-3.5 stroke-[2.25]" />
               <span>{initialData ? 'Update' : 'Save Application'}</span>
             </button>
           </div>
